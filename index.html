@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#001d65" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="manifest" href="./manifest.json?v=6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6" />
+  <link rel="shortcut icon" type="image/png" href="./icon-192.png?v=6" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=6" />
   <title>CREDIMARA — Panel de Bonificaciones y Pagos Extraordinarios (Dep. Talento Humano)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -329,6 +331,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3 wrap">
+        <button class="btn btn-ghost btn-sm hidden" id="btnInstalarApp" style="color:#fff; border-color:rgba(255,255,255,0.45); background:rgba(255,255,255,0.12);" onclick="instalarPwaEscritorio()">⬇ Instalar App</button>
         <button class="btn btn-primary btn-sm" id="btnExportExcel" onclick="exportarCierreExcel()">Exportar Cierre Excel</button>
         <button class="btn btn-outline btn-sm" id="btnExportTxt" style="background:#fff;" onclick="descargarTxtBanco()">TXT Todo Ticket</button>
         <button class="btn btn-ghost btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.3);" onclick="enviarCierreCorreo()">Enviar Cierre</button>
@@ -2223,8 +2226,30 @@
     // =========================================================================
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
       });
+    }
+
+    // BOTON DE INSTALACION DIRECTA PWA ESCRITORIO
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btnInstalarApp");
+      if (btn) btn.classList.remove("hidden");
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btnInstalarApp");
+      if (btn) btn.classList.add("hidden");
+    });
+    async function instalarPwaEscritorio() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btnInstalarApp");
+      if (btn) btn.classList.add("hidden");
     }
   </script>
 </body>
