@@ -1,4 +1,4 @@
-const CACHE_NAME = "credimara-bonif-v6";
+const CACHE_NAME = "credimara-bonif-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -25,7 +25,12 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET" || req.url.includes("hook.us2.make.com")) return;
+  if (
+    req.method !== "GET" ||
+    req.url.includes("hook.us2.make.com") ||
+    req.url.includes("dolarapi.com") ||
+    req.url.includes("cromstudio.com.ve")
+  ) return;
   // Network-First: siempre descarga la version mas reciente si hay internet
   event.respondWith(
     fetch(req)
