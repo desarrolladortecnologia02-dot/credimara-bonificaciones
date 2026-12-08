@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#001d65" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>CREDIMARA — Panel de Bonificaciones y Pagos Extraordinarios (Dep. Talento Humano)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --blue-corp: #001d65;
+      --blue-hover: #002a8f;
+      --red-corp: #c51720;
+      --red-hover: #a5121a;
+      --muted: #93a2b1;
+      --disabled: #B6B6B6;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --ok-bg: #dcfce7;
+      --ok-text: #15803d;
+      --err-bg: #fee2e2;
+      --err-text: #c51720;
+      --shadow: 0 4px 16px rgba(0, 29, 101, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Nunito', system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Utilidades */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .wrap { flex-wrap: wrap; }
+    .text-right { text-align: right; }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Botones */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 13px;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:disabled { background: var(--disabled) !important; color: #fff !important; cursor: not-allowed; opacity: 0.85; }
+    .btn-primary { background: var(--red-corp); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--red-hover); }
+    .btn-secondary { background: var(--blue-corp); color: #fff; }
+    .btn-secondary:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-outline { background: #fff; color: var(--blue-corp); border-color: var(--blue-corp); }
+    .btn-outline:hover:not(:disabled) { background: #eff4ff; }
+    .btn-ghost { background: transparent; color: var(--text-sub); border-color: var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: #f1f5f9; color: var(--blue-corp); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    /* Login */
+    #loginView {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: linear-gradient(135deg, #F8FAFC 65%, #e8eef9 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0, 29, 101, 0.12); overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .login-header {
+      background: var(--blue-corp); color: #fff; padding: 28px 24px; text-align: center;
+      border-bottom: 4px solid var(--red-corp);
+    }
+    .login-header h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.6px; }
+    .login-header p { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+    .login-body { padding: 28px 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--blue-corp); margin-bottom: 6px; }
+    .input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 13px; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--blue-corp); box-shadow: 0 0 0 3px rgba(0, 29, 101, 0.1);
+    }
+
+    /* Header App */
+    .topbar {
+      background: var(--blue-corp); color: #fff; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; position: sticky; top: 0; z-index: 40;
+      border-bottom: 3px solid var(--red-corp);
+      box-shadow: 0 2px 12px rgba(0, 29, 101, 0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: #cbd5e1; }
+    .user-pill {
+      display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.12);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px;
+    }
+    .role-badge {
+      background: var(--red-corp); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; letter-spacing: 0.4px;
+    }
+
+    /* Barra de Periodo */
+    .period-bar {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .period-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .control-chip { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--blue-corp); }
+    .control-chip select, .control-chip input { width: auto; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+
+    /* Tabs */
+    .nav-tabs {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px;
+      display: flex; align-items: center; gap: 4px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 13px 16px; background: transparent; border: none; border-bottom: 3px solid transparent;
+      font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text-sub);
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--blue-corp); }
+    .tab-btn.active { color: var(--blue-corp); border-bottom-color: var(--blue-corp); }
+    .tab-btn.tab-cta {
+      margin-left: auto; background: var(--red-corp); color: #fff; border-radius: 8px;
+      padding: 8px 14px; border-bottom: none; margin-top: 6px; margin-bottom: 6px;
+    }
+    .tab-btn.tab-cta:hover { background: var(--red-hover); color: #fff; }
+    .tab-btn.tab-cta.active { box-shadow: 0 0 0 3px rgba(197, 23, 32, 0.25); }
+
+    /* Main Container */
+    .container { max-width: 1380px; margin: 0 auto; padding: 20px 24px 90px; }
+
+    /* Semáforo Cuadre Cero */
+    .cuadre-banner {
+      border-radius: var(--radius); padding: 14px 18px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      border: 1px solid var(--border); background: #fff; box-shadow: var(--shadow);
+    }
+    .cuadre-ok { border-left: 5px solid var(--ok-text); background: #f0fdf4; }
+    .cuadre-err { border-left: 5px solid var(--red-corp); background: #fef2f2; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .pill-err { background: var(--err-bg); color: var(--err-text); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--blue-corp); margin-top: 6px; }
+    .kpi-sub { font-size: 11px; color: var(--text-sub); margin-top: 4px; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 15px; font-weight: 800; color: var(--blue-corp); margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+    thead th {
+      background: var(--blue-corp); color: #fff; text-align: left; padding: 10px 12px;
+      font-weight: 700; white-space: nowrap; font-size: 11.5px; letter-spacing: 0.3px;
+    }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:hover { background: #f8fafc; }
+    tfoot td {
+      background: #eff4ff; font-weight: 800; color: var(--blue-corp);
+      padding: 10px 12px; border-top: 2px solid var(--blue-corp);
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-adm { background: #e0e7ff; color: var(--blue-corp); }
+    .badge-obr { background: #f1f5f9; color: #334155; }
+    .badge-dir { background: #fee2e2; color: var(--red-corp); }
+
+    /* Análisis automático */
+    .analysis-list { list-style: none; display: grid; gap: 8px; }
+    .analysis-list li {
+      padding: 9px 12px; background: #F8FAFC; border-left: 3px solid var(--blue-corp);
+      border-radius: 6px; font-size: 12.5px;
+    }
+    .analysis-list.recs li { border-left-color: var(--red-corp); }
+
+    /* Carga Dual */
+    .mode-switch { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      background: #eff4ff; color: var(--blue-corp); border: 1px solid #c7d6f7;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip:hover { background: var(--blue-corp); color: #fff; }
+    .alert-box {
+      padding: 12px 14px; border-radius: 8px; font-size: 12.5px; margin-top: 12px;
+      border: 1px solid #fecaca; background: #fef2f2; color: var(--red-corp);
+    }
+    .info-box {
+      padding: 12px 14px; border-radius: 8px; font-size: 12.5px; margin-top: 12px;
+      border: 1px solid #bfdbfe; background: #eff6ff; color: var(--blue-corp);
+    }
+
+    /* Asistente IA Flotante */
+    .fab-chat {
+      position: fixed; right: 24px; bottom: 24px; z-index: 50;
+      width: 58px; height: 58px; border-radius: 50%; background: var(--blue-corp); color: #fff;
+      border: 2px solid #fff; box-shadow: 0 8px 24px rgba(0, 29, 101, 0.35);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; transition: transform 0.15s;
+    }
+    .fab-chat:hover { transform: scale(1.06); background: var(--blue-hover); }
+    .chat-panel {
+      position: fixed; right: 24px; bottom: 92px; z-index: 50;
+      width: 380px; max-width: calc(100vw - 32px); height: 520px; max-height: calc(100vh - 120px);
+      background: #fff; border-radius: 16px; border: 1px solid var(--border);
+      box-shadow: 0 16px 40px rgba(0, 29, 101, 0.22); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-header {
+      background: var(--blue-corp); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background: #F8FAFC;
+    }
+    .msg { max-width: 88%; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; white-space: pre-wrap; }
+    .msg-ai { align-self: flex-start; background: #fff; border: 1px solid var(--border); color: var(--text-main); }
+    .msg-user { align-self: flex-end; background: var(--blue-corp); color: #fff; }
+    .chat-chips { padding: 8px 12px; background: #fff; border-top: 1px solid var(--border); display: flex; gap: 6px; flex-wrap: wrap; }
+    .chat-chip {
+      font-size: 11px; padding: 4px 9px; border-radius: 999px; background: #eff4ff;
+      color: var(--blue-corp); border: 1px solid #cbd5e1; cursor: pointer; font-weight: 600;
+    }
+    .chat-chip:hover { background: var(--blue-corp); color: #fff; }
+    .chat-input-row { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid var(--border); }
+
+
+    /* Modal Enviar Cierre */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 55; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card {
+      width: 100%; max-width: 480px; background: #fff; border-radius: 14px;
+      border: 1px solid var(--border); box-shadow: 0 20px 48px rgba(0, 29, 101, 0.25); overflow: hidden;
+    }
+    .modal-header {
+      background: var(--blue-corp); color: #fff; padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 3px solid var(--red-corp);
+    }
+    .modal-body { padding: 20px; }
+    .modal-footer { padding: 14px 20px; background: #F8FAFC; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+      background: var(--blue-corp); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== VISTA LOGIN ===================== -->
+  <section id="loginView">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>CREDIMARA</h1>
+        <p>Panel de Bonificaciones y Pagos Extraordinarios<br/>Dep. Talento Humano</p>
+      </div>
+      <form id="loginForm" class="login-body">
+        <div class="form-group">
+          <label for="loginUser">Usuario</label>
+          <input id="loginUser" class="input" type="text" placeholder="Ej. th_credimara" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Contraseña</label>
+          <input id="loginPass" class="input" type="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <div id="loginError" class="alert-box hidden" style="margin-bottom:14px;"></div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Ingresar al Panel</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== VISTA APP ===================== -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <div class="brand-title">CREDIMARA — Bonificaciones y Extraordinarios</div>
+          <div class="brand-sub">Créditos Funerarios Maracaibo C.A. • Dep. Talento Humano</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 wrap">
+        <button class="btn btn-primary btn-sm" id="btnExportExcel" onclick="exportarCierreExcel()">Exportar Cierre Excel</button>
+        <button class="btn btn-outline btn-sm" id="btnExportTxt" style="background:#fff;" onclick="descargarTxtBanco()">TXT Todo Ticket</button>
+        <button class="btn btn-ghost btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.3);" onclick="enviarCierreCorreo()">Enviar Cierre</button>
+        <div class="user-pill">
+          <span id="userNameLabel">Usuario</span>
+          <span id="userRoleLabel" class="role-badge">ROL</span>
+          <button onclick="logout()" style="background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:11px;font-weight:700;">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Selector Temporal + Tasa BCV -->
+    <div class="period-bar">
+      <div class="period-controls">
+        <div class="control-chip">
+          Año:
+          <select id="selAnio" onchange="onPeriodChange()"></select>
+        </div>
+        <div class="control-chip">
+          Mes:
+          <select id="selMes" onchange="onPeriodChange()">
+            <option value="01">ENE</option><option value="02">FEB</option><option value="03">MAR</option>
+            <option value="04">ABR</option><option value="05">MAY</option><option value="06">JUN</option>
+            <option value="07">JUL</option><option value="08">AGO</option><option value="09">SEP</option>
+            <option value="10">OCT</option><option value="11">NOV</option><option value="12" selected>DIC</option>
+          </select>
+        </div>
+        <div class="control-chip">
+          Corte:
+          <select id="selCorte" onchange="onPeriodChange()">
+            <option value="Q1">Q1 (01–15)</option>
+            <option value="Q2">Q2 (16–30)</option>
+            <option value="MENSUAL">Consolidado Mensual</option>
+          </select>
+        </div>
+        <div class="control-chip">
+          Tasa BCV (Bs/$):
+          <input id="inpTasaBcv" type="number" step="0.01" min="0" style="width:110px;" onchange="onTasaChange()" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="lastSyncLabel" style="font-size:11.5px; color:var(--muted);">Sin sincronizar</span>
+        <button class="btn btn-secondary btn-sm" onclick="cargarBaseDatos()">↻ Actualizar BD</button>
+      </div>
+    </div>
+
+    <!-- 6 Pestañas -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="resumen" onclick="switchTab('resumen')">Resumen</button>
+      <button class="tab-btn" data-tab="matriz" onclick="switchTab('matriz')">Matriz Empleados</button>
+      <button class="tab-btn" data-tab="bonificacion" onclick="switchTab('bonificacion')">Bonificación</button>
+      <button class="tab-btn" data-tab="extraordinarios" onclick="switchTab('extraordinarios')">Extraordinarios</button>
+      <button class="tab-btn" data-tab="contabilidad" onclick="switchTab('contabilidad')">Relación Contable</button>
+      <button class="tab-btn tab-cta" data-tab="cargar" onclick="switchTab('cargar')">+ Cargar datos</button>
+    </nav>
+
+    <main class="container">
+      <!-- Semáforo Bloqueante de Cuadre Cero -->
+      <div id="cuadreBanner" class="cuadre-banner cuadre-ok">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="cuadrePill" class="status-pill pill-ok">● Cuadre Cero OK</span>
+            <strong id="cuadreTitle" style="font-size:13.5px; color:var(--blue-corp);">Validación Dep. Talento Humano</strong>
+          </div>
+          <div id="cuadreDetail" style="font-size:12px; color:var(--text-sub); margin-top:4px;">Verificando partida doble A2 y consistencia bancaria TXT...</div>
+        </div>
+        <div id="cuadreBadgeRight" style="font-size:12px; font-weight:700; color:var(--blue-corp);"></div>
+      </div>
+
+      <!-- TAB 1: RESUMEN -->
+      <section id="tab-resumen" class="tab-section">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Evolución Quincenal (Neto a Transferir Bs)</div>
+            <div style="height:260px;"><canvas id="chartEvolucion"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Análisis Automático del Periodo</div>
+            <div style="font-size:12px; font-weight:800; color:var(--blue-corp); margin-bottom:6px;">5 Puntos Clave</div>
+            <ul id="puntosClaveList" class="analysis-list" style="margin-bottom:14px;"></ul>
+            <div style="font-size:12px; font-weight:800; color:var(--red-corp); margin-bottom:6px;">3 Recomendaciones</div>
+            <ul id="recomendacionesList" class="analysis-list recs"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MATRIZ EMPLEADOS -->
+      <section id="tab-matriz" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Matriz Maestra de Empleados</span>
+            <div class="flex gap-2 wrap">
+              <input id="searchMatriz" class="input" style="width:220px; padding:7px 10px;" placeholder="Buscar cédula o nombre..." oninput="renderMatriz()" />
+              <select id="filterTipo" style="width:160px; padding:7px 10px;" onchange="renderMatriz()">
+                <option value="">Todos los tipos</option>
+                <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
+                <option value="OBRERO">OBRERO</option>
+                <option value="DIRECTIVO">DIRECTIVO</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cédula</th><th>Nombre Empleado</th><th>Tipo</th><th>Cuenta Bancaria (20 díg.)</th>
+                  <th class="text-right">Subsidio USD</th><th class="text-right">Equiv. Mensual Bs</th><th>Estatus</th><th>Actualizado</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMatriz"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BONIFICACIÓN -->
+      <section id="tab-bonificacion" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Liquidación de Nómina de Bonificación</span>
+            <span id="bonifPeriodoTag" style="font-size:12px; color:var(--muted);"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cédula</th><th>Empleado</th><th>Tipo</th><th>Cuenta (20 díg.)</th>
+                  <th class="text-right">Sub. USD</th><th class="text-right">Tasa BCV</th>
+                  <th class="text-right">Sub. Mensual Bs</th><th class="text-right">Días</th>
+                  <th class="text-right">Quincenal Bs</th><th class="text-right">Adicionales Bs</th>
+                  <th class="text-right">Desc. Prést.</th><th class="text-right">Desc. Otros</th>
+                  <th class="text-right">Neto Transferir Bs</th><th>Comentarios</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBonif"></tbody>
+              <tfoot id="tfootBonif"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXTRAORDINARIOS -->
+      <section id="tab-extraordinarios" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Pagos Extraordinarios (Sección Independiente)</span>
+            <span id="extraPeriodoTag" style="font-size:12px; color:var(--muted);"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cédula</th><th>Empleado</th><th>Cuenta Opcional</th>
+                  <th class="text-right">Base USD</th><th class="text-right">Tasa BCV</th>
+                  <th class="text-right">Cambio Bs</th><th class="text-right">Días</th>
+                  <th class="text-right">Monto Quinc. Bs</th><th class="text-right">Descuentos Bs</th>
+                  <th class="text-right">Monto a Cancelar Bs</th><th>Comentarios</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyExtra"></tbody>
+              <tfoot id="tfootExtra"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: RELACIÓN CONTABLE -->
+      <section id="tab-contabilidad" class="tab-section hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Asiento Contable Sistema A2 — Nómina de Bonificación</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código Cuenta</th><th>Descripción</th><th class="text-right">DEBE (Bs)</th><th class="text-right">HABER (Bs)</th></tr>
+                </thead>
+                <tbody id="tbodyContaBonif"></tbody>
+                <tfoot id="tfootContaBonif"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Asiento Contable Sistema A2 — Pagos Extraordinarios</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código Cuenta</th><th>Descripción</th><th class="text-right">DEBE (Bs)</th><th class="text-right">HABER (Bs)</th></tr>
+                </thead>
+                <tbody id="tbodyContaExtra"></tbody>
+                <tfoot id="tfootContaExtra"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: + CARGAR DATOS (MODO DUAL) -->
+      <section id="tab-cargar" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">Carga de Datos al Libro Maestro (Política Append-Only)</div>
+          <div class="mode-switch">
+            <button id="btnModeIA" class="btn btn-primary" onclick="setLoadMode('ia')">✦ IA de Carga Automática (Excel / CSV / Texto)</button>
+            <button id="btnModeManual" class="btn btn-outline" onclick="setLoadMode('manual')">✎ Carga Manual (Uno a Uno)</button>
+          </div>
+
+          <!-- MODO IA -->
+          <div id="loadModeIA">
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div>
+                <label style="font-size:12px;font-weight:700;color:var(--blue-corp);display:block;margin-bottom:4px;">Subir Excel (.xlsx/.xls) o CSV</label>
+                <input type="file" id="iaFileInput" class="input" accept=".xlsx,.xls,.csv" onchange="leerArchivoSheetJS(event)" />
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:700;color:var(--blue-corp);display:block;margin-bottom:4px;">Tipo de destino (opcional)</label>
+                <select id="iaDestinoHint">
+                  <option value="AUTO">Detectar automáticamente (IA pregunta si hay duda)</option>
+                  <option value="CALCULO_QUINCENAL">Bonificación Quincenal (CALCULO_QUINCENAL)</option>
+                  <option value="PAGOS_EXTRAORDINARIOS">Pagos Extraordinarios (PAGOS_EXTRAORDINARIOS)</option>
+                  <option value="MATRIZ_EMPLEADOS">Actualizar Matriz (MATRIZ_EMPLEADOS)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="iaTextoCrudo">O pega aquí texto crudo / tabla de novedades</label>
+              <textarea id="iaTextoCrudo" rows="4" placeholder="Ej: Bonificación Q1: Ana María Pérez 15 días descuento préstamo 5000; Carlos Gómez 15 días adicional traslado 2500 descuento HCM 1000"></textarea>
+            </div>
+            <div class="flex gap-2 items-center wrap">
+              <button id="btnAnalizarIA" class="btn btn-secondary" onclick="procesarConIA()">Analizar con IA Credimara</button>
+              <span style="font-size:11.5px; color:var(--muted);">Privacidad activa: las cuentas bancarias no se envían a IA; se reinyectan localmente.</span>
+            </div>
+
+            <!-- Bloque Aclaración IA -->
+            <div id="iaAclaracionBox" class="info-box hidden">
+              <strong id="iaPreguntaTexto"></strong>
+              <div id="iaOpcionesChips" class="chip-row"></div>
+            </div>
+
+            <!-- Advertencias -->
+            <div id="iaAdvertenciasBox" class="alert-box hidden"></div>
+
+            <!-- Vista Previa Editable -->
+            <div id="iaPreviewSection" class="hidden" style="margin-top:16px;">
+              <div class="card-title">
+                <span id="iaPreviewTitle">Vista Previa Editable</span>
+                <button id="btnGuardarLoteIA" class="btn btn-primary" onclick="guardarLoteIA()">Guardar Lote en Google Sheets</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead id="theadIAPreview"></thead>
+                  <tbody id="tbodyIAPreview"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODO MANUAL -->
+          <div id="loadModeManual" class="hidden">
+            <div class="form-group" style="max-width:340px;">
+              <label for="manualTabla">Destino del registro</label>
+              <select id="manualTabla" onchange="renderManualForm()">
+                <option value="CALCULO_QUINCENAL">Bonificación Quincenal (CALCULO_QUINCENAL)</option>
+                <option value="PAGOS_EXTRAORDINARIOS">Pago Extraordinario (PAGOS_EXTRAORDINARIOS)</option>
+                <option value="MATRIZ_EMPLEADOS">Empleado en Matriz (MATRIZ_EMPLEADOS)</option>
+                <option value="PERIODOS">Registrar / Actualizar Periodo y Tasa BCV (PERIODOS)</option>
+              </select>
+            </div>
+            <form id="manualForm" onsubmit="guardarRegistroManual(event)">
+              <div id="manualFields" class="form-grid"></div>
+              <div style="margin-top:16px;">
+                <button id="btnGuardarManual" type="submit" class="btn btn-primary">Guardar Registro en Google Sheets</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Asistente IA Flotante -->
+    <button class="fab-chat" onclick="toggleChat()" title="Asistente IA Credimara">✦</button>
+    <div id="chatPanel" class="chat-panel hidden">
+      <div class="chat-header">
+        <div>
+          <div style="font-weight:800; font-size:14px;">Asistente IA Credimara</div>
+          <div id="chatContextLabel" style="font-size:11px; color:#cbd5e1;">Vista: Resumen</div>
+        </div>
+        <button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div id="chatMessages" class="chat-messages">
+        <div class="msg msg-ai">Hola. Soy el Asistente Financiero y de Talento Humano de Credimara (Dep. Talento Humano). ¿Qué deseas revisar en esta pestaña?</div>
+      </div>
+      <div id="chatChips" class="chat-chips"></div>
+      <form class="chat-input-row" onsubmit="enviarPreguntaChat(event)">
+        <input id="chatInput" class="input" type="text" placeholder="Escribe tu consulta..." autocomplete="off" />
+        <button id="chatSendBtn" type="submit" class="btn btn-secondary btn-sm">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Enviar Cierre (WH 4) -->
+  <div id="emailModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong style="font-size:15px;">Enviar Cierre por Correo y Respaldar en Drive</strong>
+        <button onclick="cerrarModalCorreo()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="emailModalSummary" style="font-size:12.5px; color:var(--text-sub); margin-bottom:14px;"></p>
+        <div class="form-group">
+          <label for="emailDestinatario">Correo destinatario (Finanzas / Contabilidad)</label>
+          <input id="emailDestinatario" class="input" type="email" value="desarrolladortecnologia02@gmail.com" required />
+        </div>
+        <div id="emailModalStatus" class="hidden" style="margin-top:10px; font-size:12.5px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="cerrarModalCorreo()">Cancelar</button>
+        <button id="btnConfirmarEnvio" type="button" class="btn btn-primary btn-sm" onclick="ejecutarEnvioCierre()">Respaldar y Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE ENDPOINTS MAKE.COM (CREDIMARA Dep. Talento Humano)
+    // =========================================================================
+    const CONFIG = {
+      AUTH_URL:  "https://hook.us2.make.com/uy88c688cmwux89oobzoq93ijkyvuede",
+      READ_URL:  "https://hook.us2.make.com/x6tog8y8hrumhrpznovu891v1cr6r9vx",
+      WRITE_URL: "https://hook.us2.make.com/xv8iuhy4b90dou59ritu3klf8y8wns0e",
+      WH5_CHAT:  "https://hook.us2.make.com/g8yn927o7vttsk18rlpny3r3qpj7avdt",
+      WH6_CARGA: "https://hook.us2.make.com/c6prbm98pjqxop1h97tbba26ahvqdcvj",
+      WH4_EMAIL: "https://hook.us2.make.com/g4ttbgxscm14c92j36sp1q0oo5jl8ehi"
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const STATE = {
+      session: null,
+      activeTab: "resumen",
+      raw: { matriz: [], periodos: [], calculo: [], extra: [] },
+      matriz: [],
+      periodos: [],
+      calculo: [],
+      extra: [],
+      anio: "2024",
+      mes: "12",
+      corte: "Q1",
+      tasaBcv: 50.15,
+      tasaOverride: false,
+      cuadre: { ok: true, detalles: [], totalBonifNeto: 0, totalExtraNeto: 0, bonifDebe: 0, bonifHaberDed: 0, extraDebe: 0, extraHaberDed: 0 },
+      iaPreview: { tabla: "", filas: [] },
+      chatHistory: [],
+      chartInstance: null
+    };
+
+    const TAB_SUGGESTIONS = {
+      resumen: [
+        "¿El periodo actual cumple Cuadre Cero?",
+        "Resume el total neto a transferir y deducciones",
+        "¿Qué novedades destacan en esta quincena?"
+      ],
+      matriz: [
+        "¿Cuántos empleados activos hay por tipo?",
+        "¿Cuál es el subsidio mensual promedio en USD?",
+        "¿Hay cuentas bancarias con formato inválido?"
+      ],
+      bonificacion: [
+        "¿Quién tiene el mayor descuento esta quincena?",
+        "Verifica la fórmula de monto quincenal en Bs",
+        "¿Cuánto suman los adicionales del periodo?"
+      ],
+      extraordinarios: [
+        "Resume los pagos extraordinarios del periodo",
+        "¿Cuál es el impacto total en Bs de extraordinarios?",
+        "Verifica si todos tienen cuenta válida"
+      ],
+      contabilidad: [
+        "Explica el asiento DEBE 6.1.02.03.18 vs HABER 1.1.02.01.02",
+        "¿El Balance de Comprobación A2 cuadra en cero?",
+        "Desglosa el asiento de bonificación y extraordinarios"
+      ],
+      cargar: [
+        "¿Qué formato acepta la carga automática IA?",
+        "¿Cómo se aplican los descuentos de préstamos?",
+        "Explica la política append-only del tablero"
+      ]
+    };
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = isError ? "#c51720" : "#001d65";
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function num(v) {
+      if (v === null || v === undefined || v === "") return 0;
+      const n = Number(String(v).replace(/,/g, "").trim());
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function fmtBs(v) {
+      return "Bs. " + num(v).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtUsd(v) {
+      return "$ " + num(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function normalizeAccount(val) {
+      if (val === null || val === undefined) return "";
+      let s = String(val).replace(/^'+/, "").replace(/\D/g, "");
+      if (s.length === 19) s = "0" + s;
+      return s;
+    }
+
+    function sheetSerialToDate(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" || /^\d{5}(\.\d+)?$/.test(String(val).trim())) {
+        const serial = Number(val);
+        const utcDays = Math.floor(serial - 25569);
+        const d = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      }
+      return String(val);
+    }
+
+    function currentPeriodId() {
+      return STATE.corte === "MENSUAL" ? `${STATE.anio}-${STATE.mes}` : `${STATE.anio}-${STATE.mes}-${STATE.corte}`;
+    }
+
+    function matchesSelectedPeriod(idPeriodo) {
+      const p = String(idPeriodo || "").trim();
+      if (STATE.corte === "MENSUAL") return p.startsWith(`${STATE.anio}-${STATE.mes}-`);
+      return p === `${STATE.anio}-${STATE.mes}-${STATE.corte}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    // =========================================================================
+    // LOGIN & SESIÓN
+    // =========================================================================
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const usuario = document.getElementById("loginUser").value.trim();
+      const clave = document.getElementById("loginPass").value;
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      errBox.classList.add("hidden");
+      btn.disabled = true; btn.textContent = "Verificando...";
+
+      try {
+        const res = await fetch(CONFIG.AUTH_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario, clave })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          STATE.session = { usuario, nombre: data.nombre || usuario, rol: data.rol || "USUARIO" };
+          sessionStorage.setItem("credimara_session", JSON.stringify(STATE.session));
+          iniciarApp();
+        } else {
+          errBox.textContent = (data && data.mensaje) || "Usuario o clave incorrectos.";
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        errBox.textContent = "Error de conexión con el servidor de autenticación.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Ingresar al Panel";
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem("credimara_session");
+      STATE.session = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function initYearSelector() {
+      const sel = document.getElementById("selAnio");
+      sel.innerHTML = "";
+      ["2024", "2025", "2026", "2027"].forEach(y => {
+        const opt = document.createElement("option");
+        opt.value = y; opt.textContent = y;
+        if (y === "2024") opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function iniciarApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userNameLabel").textContent = STATE.session.nombre;
+      document.getElementById("userRoleLabel").textContent = STATE.session.rol;
+      initYearSelector();
+      renderChatChips();
+      renderManualForm();
+      await cargarBaseDatos();
+    }
+
+    // =========================================================================
+    // LECTURA Y DEDUPLICACIÓN APPEND-ONLY (BONIF_02_READ)
+    // =========================================================================
+    function rowsToObjects(values) {
+      if (!Array.isArray(values) || values.length < 2) return [];
+      const headers = values[0].map(h => String(h).trim());
+      return values.slice(1).filter(r => r.some(c => c !== "" && c !== null && c !== undefined)).map(row => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = row[i] !== undefined ? row[i] : "");
+        return obj;
+      });
+    }
+
+    function dedupeAppendOnly(rows, keyFn, dateField) {
+      const map = new Map();
+      rows.forEach((r, idx) => {
+        const k = keyFn(r);
+        if (!k) return;
+        const prev = map.get(k);
+        const currDate = String(r[dateField] || "");
+        if (!prev || currDate >= prev._d || idx > prev._i) {
+          map.set(k, { ...r, _d: currDate, _i: idx });
+        }
+      });
+      return Array.from(map.values()).map(({ _d, _i, ...clean }) => clean);
+    }
+
+    async function cargarBaseDatos() {
+      showToast("Sincronizando base de datos...");
+      try {
+        const res = await fetch(CONFIG.READ_URL, { method: "GET" });
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.valueRanges)) {
+          throw new Error("Respuesta inválida de BD");
+        }
+
+        const getRange = (name) => {
+          const found = data.valueRanges.find(v => (v.range || "").toUpperCase().startsWith(name));
+          return found ? rowsToObjects(found.values) : [];
+        };
+
+        const rawMatriz = getRange("MATRIZ_EMPLEADOS");
+        const rawPeriodos = getRange("PERIODOS");
+        const rawCalculo = getRange("CALCULO_QUINCENAL");
+        const rawExtra = getRange("PAGOS_EXTRAORDINARIOS");
+
+        STATE.matriz = dedupeAppendOnly(rawMatriz, r => String(r.ID_CEDULA || "").trim().toUpperCase(), "FECHA_ACTUALIZACION")
+          .map(r => ({
+            ...r,
+            CUENTA_BANCARIA: normalizeAccount(r.CUENTA_BANCARIA),
+            SUBSIDIO_MENSUAL_USD: num(r.SUBSIDIO_MENSUAL_USD)
+          }));
+
+        STATE.periodos = dedupeAppendOnly(rawPeriodos, r => String(r.ID_PERIODO || "").trim().toUpperCase(), "FECHA_CARGA")
+          .map(r => ({
+            ...r,
+            FECHA_PAGO: sheetSerialToDate(r.FECHA_PAGO),
+            TASA_BCV: num(r.TASA_BCV)
+          }));
+
+        STATE.calculo = dedupeAppendOnly(rawCalculo, r => `${r.ID_PERIODO}__${r.ID_CEDULA}`.toUpperCase(), "FECHA_CARGA")
+          .filter(r => String(r.ESTADO_REGISTRO || "ACTIVO").toUpperCase() !== "ANULADO")
+          .map(r => ({
+            ...r,
+            CUENTA_BANCARIA: normalizeAccount(r.CUENTA_BANCARIA),
+            SUBSIDIO_MENSUAL_USD: num(r.SUBSIDIO_MENSUAL_USD),
+            TASA_BCV: num(r.TASA_BCV),
+            DIAS_LABORADOS: num(r.DIAS_LABORADOS),
+            ADICIONALES_BS: num(r.ADICIONALES_BS),
+            DESCUENTOS_PRESTAMOS_BS: num(r.DESCUENTOS_PRESTAMOS_BS),
+            DESCUENTOS_OTROS_BS: num(r.DESCUENTOS_OTROS_BS)
+          }));
+
+        STATE.extra = dedupeAppendOnly(rawExtra, r => `${r.ID_PERIODO}__${r.ID_CEDULA}__${r.COMENTARIOS}`.toUpperCase(), "FECHA_CARGA")
+          .filter(r => String(r.ESTADO_REGISTRO || "ACTIVO").toUpperCase() !== "ANULADO")
+          .map(r => ({
+            ...r,
+            CUENTA_OPCIONAL: normalizeAccount(r.CUENTA_OPCIONAL),
+            BASE_CALCULO_USD: num(r.BASE_CALCULO_USD),
+            TASA_BCV: num(r.TASA_BCV),
+            DIAS_TRABAJADOS: num(r.DIAS_TRABAJADOS),
+            DESCUENTOS_BS: num(r.DESCUENTOS_BS)
+          }));
+
+        syncTasaFromPeriodo();
+        document.getElementById("lastSyncLabel").textContent = "Actualizado: " + new Date().toLocaleTimeString("es-VE");
+        renderAll();
+        renderManualForm();
+        showToast("Base de datos sincronizada.");
+      } catch (err) {
+        showToast("Error al leer Google Sheets.", true);
+      }
+    }
+
+    function syncTasaFromPeriodo() {
+      const pid = currentPeriodId();
+      const found = STATE.periodos.find(p => p.ID_PERIODO === pid)
+        || STATE.periodos.find(p => String(p.ID_PERIODO).startsWith(`${STATE.anio}-${STATE.mes}`));
+      if (found && found.TASA_BCV > 0) STATE.tasaBcv = found.TASA_BCV;
+      document.getElementById("inpTasaBcv").value = STATE.tasaBcv;
+    }
+
+    function onPeriodChange() {
+      STATE.anio = document.getElementById("selAnio").value;
+      STATE.mes = document.getElementById("selMes").value;
+      STATE.corte = document.getElementById("selCorte").value;
+      STATE.tasaOverride = false;
+      syncTasaFromPeriodo();
+      renderAll();
+    }
+
+    function onTasaChange() {
+      const v = num(document.getElementById("inpTasaBcv").value);
+      if (v > 0) { STATE.tasaBcv = v; STATE.tasaOverride = true; renderAll(); }
+    }
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO Y CUADRE CERO (Dep. Talento Humano)
+    // =========================================================================
+    function getFilteredBonif() {
+      return STATE.calculo.filter(r => matchesSelectedPeriod(r.ID_PERIODO)).map(r => {
+        const tasa = STATE.tasaOverride ? STATE.tasaBcv : (r.TASA_BCV > 0 ? r.TASA_BCV : STATE.tasaBcv);
+        const subBs = r.SUBSIDIO_MENSUAL_USD * tasa;
+        const quincBs = (subBs / 30) * r.DIAS_LABORADOS;
+        const netoBs = quincBs + r.ADICIONALES_BS - r.DESCUENTOS_PRESTAMOS_BS - r.DESCUENTOS_OTROS_BS;
+        return { ...r, TASA_BCV: tasa, SUBSIDIO_MENSUAL_BS: subBs, MONTO_QUINCENAL_BS: quincBs, MONTO_A_TRANSFERIR_BS: netoBs };
+      });
+    }
+
+    function getFilteredExtra() {
+      return STATE.extra.filter(r => matchesSelectedPeriod(r.ID_PERIODO)).map(r => {
+        const tasa = STATE.tasaOverride ? STATE.tasaBcv : (r.TASA_BCV > 0 ? r.TASA_BCV : STATE.tasaBcv);
+        const cambioBs = r.BASE_CALCULO_USD * tasa;
+        const quincBs = (cambioBs / 30) * r.DIAS_TRABAJADOS;
+        const netoBs = quincBs - r.DESCUENTOS_BS;
+        return { ...r, TASA_BCV: tasa, CAMBIO_BS: cambioBs, MONTO_QUINCENAL_BS: quincBs, MONTO_A_CANCELAR_BS: netoBs };
+      });
+    }
+
+    function evaluarCuadreCero(bonif, extra) {
+      const detalles = [];
+      const sumQuinc = bonif.reduce((a, b) => a + b.MONTO_QUINCENAL_BS, 0);
+      const sumAdic = bonif.reduce((a, b) => a + b.ADICIONALES_BS, 0);
+      const sumPrest = bonif.reduce((a, b) => a + b.DESCUENTOS_PRESTAMOS_BS, 0);
+      const sumOtros = bonif.reduce((a, b) => a + b.DESCUENTOS_OTROS_BS, 0);
+      const sumNetoBonif = bonif.reduce((a, b) => a + b.MONTO_A_TRANSFERIR_BS, 0);
+
+      // Partida doble A2 Bonificación
+      const bonifDebe = sumQuinc + sumAdic;
+      const bonifHaberDed = sumPrest + sumOtros;
+      const diffA2Bonif = Math.abs(bonifDebe - (bonifHaberDed + sumNetoBonif));
+
+      // Partida doble A2 Extraordinarios
+      const extraDebe = extra.reduce((a, b) => a + b.MONTO_QUINCENAL_BS, 0);
+      const extraHaberDed = extra.reduce((a, b) => a + b.DESCUENTOS_BS, 0);
+      const sumNetoExtra = extra.reduce((a, b) => a + b.MONTO_A_CANCELAR_BS, 0);
+      const diffA2Extra = Math.abs(extraDebe - (extraHaberDed + sumNetoExtra));
+
+      // Validación TXT Todo Ticket Integral (cuentas de 20 dígitos y montos positivos)
+      const cuentasInvalidas = [...bonif.map(r => ({ n: r.NOMBRE_EMPLEADO, c: r.CUENTA_BANCARIA })),
+                                ...extra.map(r => ({ n: r.NOMBRE_EMPLEADO, c: r.CUENTA_OPCIONAL }))]
+                                .filter(x => x.c.length !== 20);
+      const montosNegativos = [...bonif.filter(r => r.MONTO_A_TRANSFERIR_BS < 0), ...extra.filter(r => r.MONTO_A_CANCELAR_BS < 0)];
+
+      if (diffA2Bonif >= 0.01) detalles.push(`Descuadre A2 Bonificación: Bs. ${diffA2Bonif.toFixed(2)}`);
+      if (diffA2Extra >= 0.01) detalles.push(`Descuadre A2 Extraordinarios: Bs. ${diffA2Extra.toFixed(2)}`);
+      if (cuentasInvalidas.length > 0) detalles.push(`${cuentasInvalidas.length} cuenta(s) bancaria(s) no tienen exactamente 20 dígitos.`);
+      if (montosNegativos.length > 0) detalles.push(`${montosNegativos.length} registro(s) con monto neto negativo.`);
+
+      const ok = detalles.length === 0;
+      STATE.cuadre = {
+        ok, detalles,
+        sumQuinc, sumAdic, sumPrest, sumOtros,
+        totalBonifNeto: sumNetoBonif,
+        totalExtraNeto: sumNetoExtra,
+        bonifDebe, bonifHaberDed,
+        extraDebe, extraHaberDed
+      };
+
+      const banner = document.getElementById("cuadreBanner");
+      const pill = document.getElementById("cuadrePill");
+      const detail = document.getElementById("cuadreDetail");
+      const right = document.getElementById("cuadreBadgeRight");
+      const btnExcel = document.getElementById("btnExportExcel");
+      const btnTxt = document.getElementById("btnExportTxt");
+
+      if (ok) {
+        banner.className = "cuadre-banner cuadre-ok";
+        pill.className = "status-pill pill-ok";
+        pill.textContent = "● Cuadre Cero OK";
+        detail.textContent = `TXT Todo Ticket = ${fmtBs(sumNetoBonif + sumNetoExtra)} • Partida Doble A2 (DEBE 6.1.02.03.18 = HABER 1.1.02.01.02 + Neto) verificada en 0,00.`;
+        right.textContent = `Periodo ${currentPeriodId()} • Tasa BCV ${STATE.tasaBcv.toFixed(2)}`;
+        btnExcel.disabled = false;
+        btnTxt.disabled = false;
+      } else {
+        banner.className = "cuadre-banner cuadre-err";
+        pill.className = "status-pill pill-err";
+        pill.textContent = "▲ BLOQUEADO — Descuadre Detectado";
+        detail.textContent = detalles.join(" | ");
+        right.textContent = "Corrija los registros antes de emitir cierre";
+        btnExcel.disabled = true;
+        btnTxt.disabled = true;
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO GENERAL
+    // =========================================================================
+    function renderAll() {
+      const bonif = getFilteredBonif();
+      const extra = getFilteredExtra();
+      evaluarCuadreCero(bonif, extra);
+      renderResumen(bonif, extra);
+      renderMatriz();
+      renderBonificacion(bonif);
+      renderExtraordinarios(extra);
+      renderContabilidad();
+    }
+
+    function renderResumen(bonif, extra) {
+      const c = STATE.cuadre;
+      const totalDesembolso = c.totalBonifNeto + c.totalExtraNeto;
+      const totalDed = c.bonifHaberDed + c.extraHaberDed;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Neto Bonificación (${bonif.length} reg.)</div>
+          <div class="kpi-value mono">${fmtBs(c.totalBonifNeto)}</div>
+          <div class="kpi-sub">Quincenal: ${fmtBs(c.sumQuinc)} + Adic: ${fmtBs(c.sumAdic)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pagos Extraordinarios (${extra.length} reg.)</div>
+          <div class="kpi-value mono">${fmtBs(c.totalExtraNeto)}</div>
+          <div class="kpi-sub">Bruto: ${fmtBs(c.extraDebe)} | Desc: ${fmtBs(c.extraHaberDed)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Deducciones (1.1.02.01.02)</div>
+          <div class="kpi-value mono" style="color:var(--red-corp);">${fmtBs(totalDed)}</div>
+          <div class="kpi-sub">Préstamos: ${fmtBs(c.sumPrest)} | Otros: ${fmtBs(c.sumOtros + c.extraHaberDed)}</div>
+        </div>
+        <div class="kpi-card" style="border-top: 3px solid var(--blue-corp);">
+          <div class="kpi-label">Total TXT Todo Ticket Integral</div>
+          <div class="kpi-value mono">${fmtBs(totalDesembolso)}</div>
+          <div class="kpi-sub">Equiv. USD aprox: ${fmtUsd(STATE.tasaBcv > 0 ? totalDesembolso / STATE.tasaBcv : 0)}</div>
+        </div>
+      `;
+
+      // Gráfico de evolución quincenal (filtrado por Año, reactivo a Tasa BCV y resaltando el periodo activo)
+      const byPeriod = {};
+      STATE.calculo
+        .filter(r => String(r.ID_PERIODO || "").startsWith(`${STATE.anio}-`))
+        .forEach(r => {
+          const isSelected = matchesSelectedPeriod(r.ID_PERIODO);
+          const tasa = (isSelected && STATE.tasaOverride) ? STATE.tasaBcv : (r.TASA_BCV > 0 ? r.TASA_BCV : STATE.tasaBcv);
+          const sub = r.SUBSIDIO_MENSUAL_USD * tasa;
+          const q = (sub / 30) * r.DIAS_LABORADOS;
+          const neto = q + r.ADICIONALES_BS - r.DESCUENTOS_PRESTAMOS_BS - r.DESCUENTOS_OTROS_BS;
+          byPeriod[r.ID_PERIODO] = (byPeriod[r.ID_PERIODO] || 0) + neto;
+        });
+      const labels = Object.keys(byPeriod).sort();
+      const values = labels.map(k => Number(byPeriod[k].toFixed(2)));
+      const barColors = labels.length
+        ? labels.map(k => matchesSelectedPeriod(k) ? "#c51720" : "#001d65")
+        : ["#c51720"];
+
+      const ctx = document.getElementById("chartEvolucion").getContext("2d");
+      if (STATE.chartInstance) STATE.chartInstance.destroy();
+      STATE.chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : [currentPeriodId()],
+          datasets: [{
+            label: "Neto Transferido Bs",
+            data: values.length ? values : [0],
+            backgroundColor: barColors,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // Análisis Automático (5 puntos clave + 3 recomendaciones)
+      const activosMatriz = STATE.matriz.filter(m => String(m.ESTATUS).toUpperCase() === "ACTIVO").length;
+      const cobertura = activosMatriz ? Math.round((bonif.length / activosMatriz) * 100) : 0;
+      const ratioDed = c.bonifDebe > 0 ? ((c.bonifHaberDed / c.bonifDebe) * 100).toFixed(1) : "0.0";
+
+      const puntos = [
+        `El periodo ${currentPeriodId()} liquida ${bonif.length} trabajador(es) en bonificación regular y ${extra.length} en pagos extraordinarios.`,
+        `El desembolso bancario consolidado asciende a ${fmtBs(totalDesembolso)} calculado a Tasa BCV oficial de Bs. ${STATE.tasaBcv.toFixed(2)}.`,
+        `Las deducciones totales (${fmtBs(totalDed)}) representan el ${ratioDed}% del monto bruto asignado en bonificación.`,
+        `Cobertura actual de liquidación frente a la matriz activa (${activosMatriz} empleados): ${cobertura}%.`,
+        c.ok
+          ? `Validación Dep. Talento Humano aprobada: Balance de Comprobación A2 y sumatoria TXT en Cuadre Cero.`
+          : `Alerta operativa: existen ${c.detalles.length} incidencia(s) que bloquean la emisión del cierre.`
+      ];
+      const recs = [
+        cobertura < 100
+          ? `Verificar ${activosMatriz - bonif.length} empleado(s) activo(s) de la matriz aún sin registro en ${currentPeriodId()}.`
+          : `Matriz cubierta al 100%: proceder con la exportación del cierre Excel y archivo TXT para Finanzas.`,
+        `Confirmar que la Tasa BCV (${STATE.tasaBcv.toFixed(2)}) corresponda exactamente a la fecha valor del pago.`,
+        `Archivar el comprobante de respuesta bancaria de Todo Ticket Integral junto al asiento A2 (6.1.02.03.18 / 1.1.02.01.02).`
+      ];
+
+      document.getElementById("puntosClaveList").innerHTML = puntos.map(p => `<li>${escapeHtml(p)}</li>`).join("");
+      document.getElementById("recomendacionesList").innerHTML = recs.map(r => `<li>${escapeHtml(r)}</li>`).join("");
+    }
+
+    function renderMatriz() {
+      const q = (document.getElementById("searchMatriz").value || "").toLowerCase();
+      const tipo = document.getElementById("filterTipo").value;
+      const list = STATE.matriz.filter(m => {
+        const matchQ = !q || String(m.ID_CEDULA).toLowerCase().includes(q) || String(m.NOMBRE_EMPLEADO).toLowerCase().includes(q);
+        const matchT = !tipo || String(m.TIPO_PERSONAL).toUpperCase() === tipo;
+        return matchQ && matchT;
+      });
+
+      const badgeClass = t => t === "DIRECTIVO" ? "badge-dir" : (t === "OBRERO" ? "badge-obr" : "badge-adm");
+      document.getElementById("tbodyMatriz").innerHTML = list.length ? list.map(m => `
+        <tr>
+          <td class="mono">${escapeHtml(m.ID_CEDULA)}</td>
+          <td><strong>${escapeHtml(m.NOMBRE_EMPLEADO)}</strong></td>
+          <td><span class="badge ${badgeClass(m.TIPO_PERSONAL)}">${escapeHtml(m.TIPO_PERSONAL)}</span></td>
+          <td class="mono" style="${m.CUENTA_BANCARIA.length !== 20 ? 'color:var(--red-corp);font-weight:800;' : ''}">${escapeHtml(m.CUENTA_BANCARIA)}</td>
+          <td class="text-right mono">${fmtUsd(m.SUBSIDIO_MENSUAL_USD)}</td>
+          <td class="text-right mono">${fmtBs(m.SUBSIDIO_MENSUAL_USD * STATE.tasaBcv)}</td>
+          <td>${escapeHtml(m.ESTATUS)}</td>
+          <td style="font-size:11px;color:var(--muted);">${escapeHtml(String(m.FECHA_ACTUALIZACION).slice(0,10))}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">No hay empleados que coincidan con el filtro.</td></tr>`;
+    }
+
+    function renderBonificacion(bonif) {
+      document.getElementById("bonifPeriodoTag").textContent = `Periodo: ${currentPeriodId()}`;
+      document.getElementById("tbodyBonif").innerHTML = bonif.length ? bonif.map(r => `
+        <tr>
+          <td class="mono">${escapeHtml(r.ID_CEDULA)}</td>
+          <td><strong>${escapeHtml(r.NOMBRE_EMPLEADO)}</strong></td>
+          <td>${escapeHtml(r.TIPO_PERSONAL)}</td>
+          <td class="mono">${escapeHtml(r.CUENTA_BANCARIA)}</td>
+          <td class="text-right mono">${fmtUsd(r.SUBSIDIO_MENSUAL_USD)}</td>
+          <td class="text-right mono">${r.TASA_BCV.toFixed(2)}</td>
+          <td class="text-right mono">${fmtBs(r.SUBSIDIO_MENSUAL_BS)}</td>
+          <td class="text-right mono">${r.DIAS_LABORADOS}</td>
+          <td class="text-right mono">${fmtBs(r.MONTO_QUINCENAL_BS)}</td>
+          <td class="text-right mono">${fmtBs(r.ADICIONALES_BS)}</td>
+          <td class="text-right mono">${fmtBs(r.DESCUENTOS_PRESTAMOS_BS)}</td>
+          <td class="text-right mono">${fmtBs(r.DESCUENTOS_OTROS_BS)}</td>
+          <td class="text-right mono" style="font-weight:800;color:var(--blue-corp);">${fmtBs(r.MONTO_A_TRANSFERIR_BS)}</td>
+          <td style="font-size:11.5px;color:var(--text-sub);">${escapeHtml(r.COMENTARIOS)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:20px;">Sin registros de bonificación para ${currentPeriodId()}.</td></tr>`;
+
+      const c = STATE.cuadre;
+      document.getElementById("tfootBonif").innerHTML = `
+        <tr>
+          <td colspan="8">CUADRO RESUMEN GENERAL (${bonif.length} empleados)</td>
+          <td class="text-right mono">${fmtBs(c.sumQuinc)}</td>
+          <td class="text-right mono">${fmtBs(c.sumAdic)}</td>
+          <td class="text-right mono">${fmtBs(c.sumPrest)}</td>
+          <td class="text-right mono">${fmtBs(c.sumOtros)}</td>
+          <td class="text-right mono">${fmtBs(c.totalBonifNeto)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function renderExtraordinarios(extra) {
+      document.getElementById("extraPeriodoTag").textContent = `Periodo: ${currentPeriodId()}`;
+      document.getElementById("tbodyExtra").innerHTML = extra.length ? extra.map(r => `
+        <tr>
+          <td class="mono">${escapeHtml(r.ID_CEDULA)}</td>
+          <td><strong>${escapeHtml(r.NOMBRE_EMPLEADO)}</strong></td>
+          <td class="mono">${escapeHtml(r.CUENTA_OPCIONAL)}</td>
+          <td class="text-right mono">${fmtUsd(r.BASE_CALCULO_USD)}</td>
+          <td class="text-right mono">${r.TASA_BCV.toFixed(2)}</td>
+          <td class="text-right mono">${fmtBs(r.CAMBIO_BS)}</td>
+          <td class="text-right mono">${r.DIAS_TRABAJADOS}</td>
+          <td class="text-right mono">${fmtBs(r.MONTO_QUINCENAL_BS)}</td>
+          <td class="text-right mono">${fmtBs(r.DESCUENTOS_BS)}</td>
+          <td class="text-right mono" style="font-weight:800;color:var(--blue-corp);">${fmtBs(r.MONTO_A_CANCELAR_BS)}</td>
+          <td style="font-size:11.5px;color:var(--text-sub);">${escapeHtml(r.COMENTARIOS)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">Sin pagos extraordinarios registrados para ${currentPeriodId()}.</td></tr>`;
+
+      const c = STATE.cuadre;
+      document.getElementById("tfootExtra").innerHTML = `
+        <tr>
+          <td colspan="7">TOTAL PAGOS EXTRAORDINARIOS (${extra.length} reg.)</td>
+          <td class="text-right mono">${fmtBs(c.extraDebe)}</td>
+          <td class="text-right mono">${fmtBs(c.extraHaberDed)}</td>
+          <td class="text-right mono">${fmtBs(c.totalExtraNeto)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function renderContabilidad() {
+      const c = STATE.cuadre;
+      document.getElementById("tbodyContaBonif").innerHTML = `
+        <tr>
+          <td class="mono"><strong>6.1.02.03.18</strong></td>
+          <td>Subsidio Empleados (Monto Bruto: Quincenal + Adicionales)</td>
+          <td class="text-right mono">${fmtBs(c.bonifDebe)}</td>
+          <td class="text-right mono">—</td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>1.1.02.01.02</strong></td>
+          <td>Cuentas por Cobrar Empleados (Préstamos / Anticipos)</td>
+          <td class="text-right mono">—</td>
+          <td class="text-right mono">${fmtBs(c.sumPrest)}</td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>1.1.02.01.02</strong></td>
+          <td>Otras Deducciones Empleados (HCM / Varios)</td>
+          <td class="text-right mono">—</td>
+          <td class="text-right mono">${fmtBs(c.sumOtros)}</td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>BANCOS / TXT</strong></td>
+          <td>Total Neto Transferido (Todo Ticket Integral)</td>
+          <td class="text-right mono">—</td>
+          <td class="text-right mono">${fmtBs(c.totalBonifNeto)}</td>
+        </tr>
+      `;
+      document.getElementById("tfootContaBonif").innerHTML = `
+        <tr>
+          <td colspan="2">BALANCE DE COMPROBACIÓN A2 (DEBE = HABER + NETO)</td>
+          <td class="text-right mono">${fmtBs(c.bonifDebe)}</td>
+          <td class="text-right mono">${fmtBs(c.bonifHaberDed + c.totalBonifNeto)}</td>
+        </tr>
+      `;
+
+      document.getElementById("tbodyContaExtra").innerHTML = `
+        <tr>
+          <td class="mono"><strong>6.1.02.03.18</strong></td>
+          <td>Subsidio / Bonificaciones Extraordinarias (Bruto)</td>
+          <td class="text-right mono">${fmtBs(c.extraDebe)}</td>
+          <td class="text-right mono">—</td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>1.1.02.01.02</strong></td>
+          <td>Deducciones Pagos Extraordinarios</td>
+          <td class="text-right mono">—</td>
+          <td class="text-right mono">${fmtBs(c.extraHaberDed)}</td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>BANCOS / TXT</strong></td>
+          <td>Total Neto Cancelado Extraordinarios</td>
+          <td class="text-right mono">—</td>
+          <td class="text-right mono">${fmtBs(c.totalExtraNeto)}</td>
+        </tr>
+      `;
+      document.getElementById("tfootContaExtra").innerHTML = `
+        <tr>
+          <td colspan="2">BALANCE DE COMPROBACIÓN EXTRAORDINARIOS</td>
+          <td class="text-right mono">${fmtBs(c.extraDebe)}</td>
+          <td class="text-right mono">${fmtBs(c.extraHaberDed + c.totalExtraNeto)}</td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN DE PESTAÑAS
+    // =========================================================================
+    function switchTab(tab) {
+      STATE.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.getElementById("chatContextLabel").textContent = `Vista: ${tab.toUpperCase()} • ${currentPeriodId()}`;
+      renderChatChips();
+    }
+
+    // =========================================================================
+    // CARGA DUAL: MODO IA (WH 6) + MODO MANUAL
+    // =========================================================================
+    function setLoadMode(mode) {
+      document.getElementById("loadModeIA").classList.toggle("hidden", mode !== "ia");
+      document.getElementById("loadModeManual").classList.toggle("hidden", mode !== "manual");
+      document.getElementById("btnModeIA").className = mode === "ia" ? "btn btn-primary" : "btn btn-outline";
+      document.getElementById("btnModeManual").className = mode === "manual" ? "btn btn-primary" : "btn btn-outline";
+    }
+
+    function leerArchivoSheetJS(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const csv = XLSX.utils.sheet_to_csv(ws);
+        document.getElementById("iaTextoCrudo").value = csv;
+        showToast(`Archivo "${file.name}" leído (${csv.split("\n").length} líneas).`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function procesarConIA(aclaracion = "") {
+      const texto = document.getElementById("iaTextoCrudo").value.trim();
+      if (!texto) { showToast("Pega texto o sube un archivo Excel/CSV primero.", true); return; }
+      const btn = document.getElementById("btnAnalizarIA");
+      btn.disabled = true; btn.textContent = "Analizando con IA...";
+      document.getElementById("iaAclaracionBox").classList.add("hidden");
+      document.getElementById("iaAdvertenciasBox").classList.add("hidden");
+
+      // Privacidad: enviamos matriz SIN cuentas bancarias; se reinyectan localmente al volver
+      const matrizSegura = STATE.matriz.map(m => ({
+        ID_CEDULA: m.ID_CEDULA,
+        NOMBRE_EMPLEADO: m.NOMBRE_EMPLEADO,
+        TIPO_PERSONAL: m.TIPO_PERSONAL,
+        SUBSIDIO_MENSUAL_USD: m.SUBSIDIO_MENSUAL_USD
+      }));
+
+      try {
+        const res = await fetch(CONFIG.WH6_CARGA, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            texto_crudo: texto,
+            matriz_empleados: matrizSegura,
+            periodo: currentPeriodId(),
+            tasa_bcv: STATE.tasaBcv,
+            tipo_destino_hint: document.getElementById("iaDestinoHint").value,
+            aclaracion_usuario: aclaracion
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data?.mensaje || "Error en IA");
+
+        if (data.necesita_aclaracion) {
+          document.getElementById("iaPreguntaTexto").textContent = data.pregunta_aclaracion || "¿A qué concepto corresponden estos datos?";
+          const chips = (data.opciones_rapidas || ["Bonificación Quincenal", "Pagos Extraordinarios", "Descuentos / Préstamos", "Actualizar Matriz"]);
+          document.getElementById("iaOpcionesChips").innerHTML = chips.map(op =>
+            `<button type="button" class="chip" onclick="procesarConIA('${escapeHtml(op)}')">${escapeHtml(op)}</button>`
+          ).join("");
+          document.getElementById("iaAclaracionBox").classList.remove("hidden");
+          document.getElementById("iaPreviewSection").classList.add("hidden");
+        } else {
+          // Reinyectar cuentas bancarias localmente desde STATE.matriz
+          const filasEnriquecidas = (data.filas || []).map(f => {
+            const match = STATE.matriz.find(m =>
+              String(m.ID_CEDULA).toUpperCase() === String(f.ID_CEDULA || "").toUpperCase() ||
+              String(m.NOMBRE_EMPLEADO).toLowerCase() === String(f.NOMBRE_EMPLEADO || "").toLowerCase()
+            );
+            const cuentaLocal = match ? match.CUENTA_BANCARIA : normalizeAccount(f.CUENTA_BANCARIA || f.CUENTA_OPCIONAL || "");
+            return {
+              ...f,
+              CUENTA_BANCARIA: f.CUENTA_BANCARIA ? normalizeAccount(f.CUENTA_BANCARIA) : cuentaLocal,
+              CUENTA_OPCIONAL: f.CUENTA_OPCIONAL ? normalizeAccount(f.CUENTA_OPCIONAL) : cuentaLocal
+            };
+          });
+          STATE.iaPreview = { tabla: data.tabla_destino || "CALCULO_QUINCENAL", filas: filasEnriquecidas };
+          renderIAPreview(data.advertencias || []);
+        }
+      } catch (err) {
+        showToast("No se pudo procesar con IA.", true);
+      } finally {
+        btn.disabled = false; btn.textContent = "Analizar con IA Credimara";
+      }
+    }
+
+    function renderIAPreview(advertenciasIA) {
+      const { tabla, filas } = STATE.iaPreview;
+      const adv = [...advertenciasIA];
+      filas.forEach((f, i) => {
+        const cta = tabla === "PAGOS_EXTRAORDINARIOS" ? f.CUENTA_OPCIONAL : f.CUENTA_BANCARIA;
+        if (!cta || cta.length !== 20) adv.push(`Fila ${i+1} (${f.NOMBRE_EMPLEADO || "Sin nombre"}): cuenta bancaria distinta de 20 dígitos.`);
+        if (f.coincidencia_matriz === false) adv.push(`Fila ${i+1} (${f.NOMBRE_EMPLEADO}): no encontrado en Matriz de Empleados.`);
+      });
+
+      const advBox = document.getElementById("iaAdvertenciasBox");
+      if (adv.length) {
+        advBox.innerHTML = "<strong>Advertencias detectadas:</strong><br/>• " + adv.map(escapeHtml).join("<br/>• ");
+        advBox.classList.remove("hidden");
+      } else {
+        advBox.classList.add("hidden");
+      }
+
+      document.getElementById("iaPreviewTitle").textContent = `Vista Previa Editable → ${tabla} (${filas.length} fila(s))`;
+      const cols = tabla === "PAGOS_EXTRAORDINARIOS"
+        ? ["ID_CEDULA","NOMBRE_EMPLEADO","CUENTA_OPCIONAL","BASE_CALCULO_USD","DIAS_TRABAJADOS","DESCUENTOS_BS","COMENTARIOS"]
+        : tabla === "MATRIZ_EMPLEADOS"
+        ? ["ID_CEDULA","NOMBRE_EMPLEADO","TIPO_PERSONAL","CUENTA_BANCARIA","SUBSIDIO_MENSUAL_USD","ESTATUS"]
+        : ["ID_CEDULA","NOMBRE_EMPLEADO","TIPO_PERSONAL","CUENTA_BANCARIA","SUBSIDIO_MENSUAL_USD","DIAS_LABORADOS","ADICIONALES_BS","DESCUENTOS_PRESTAMOS_BS","DESCUENTOS_OTROS_BS","COMENTARIOS"];
+
+      document.getElementById("theadIAPreview").innerHTML = `<tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>`;
+      document.getElementById("tbodyIAPreview").innerHTML = filas.map((f, idx) => `
+        <tr>${cols.map(c => `<td><input class="input" style="padding:5px 7px;font-size:12px;" value="${escapeHtml(f[c] ?? "")}" onchange="STATE.iaPreview.filas[${idx}]['${c}']=this.value" /></td>`).join("")}</tr>
+      `).join("");
+      document.getElementById("iaPreviewSection").classList.remove("hidden");
+    }
+
+    async function guardarLoteIA() {
+      const { tabla, filas } = STATE.iaPreview;
+      if (!filas.length) return;
+      const now = new Date().toISOString();
+      const user = STATE.session.nombre;
+      const pid = currentPeriodId();
+      const tasa = STATE.tasaBcv;
+
+      const registros = filas.map(f => {
+        if (tabla === "MATRIZ_EMPLEADOS") {
+          return [
+            String(f.ID_CEDULA || "").trim(), String(f.NOMBRE_EMPLEADO || "").trim(),
+            String(f.TIPO_PERSONAL || "ADMINISTRATIVO").toUpperCase(),
+            "'" + normalizeAccount(f.CUENTA_BANCARIA), num(f.SUBSIDIO_MENSUAL_USD),
+            String(f.ESTATUS || "ACTIVO").toUpperCase(), user, now
+          ];
+        }
+        if (tabla === "PAGOS_EXTRAORDINARIOS") {
+          const base = num(f.BASE_CALCULO_USD), dias = num(f.DIAS_TRABAJADOS || 15), desc = num(f.DESCUENTOS_BS);
+          const cambio = base * tasa, quinc = (cambio / 30) * dias, neto = quinc - desc;
+          return [
+            pid, String(f.ID_CEDULA || "").trim(), String(f.NOMBRE_EMPLEADO || "").trim(),
+            "'" + normalizeAccount(f.CUENTA_OPCIONAL || f.CUENTA_BANCARIA),
+            base, tasa, cambio, dias, quinc, desc, neto,
+            String(f.COMENTARIOS || ""), "IA_LOTE", user, now, "ACTIVO"
+          ];
+        }
+        // CALCULO_QUINCENAL
+        const subUsd = num(f.SUBSIDIO_MENSUAL_USD), dias = num(f.DIAS_LABORADOS || 15);
+        const adic = num(f.ADICIONALES_BS), prest = num(f.DESCUENTOS_PRESTAMOS_BS), otros = num(f.DESCUENTOS_OTROS_BS);
+        const subBs = subUsd * tasa, quinc = (subBs / 30) * dias, neto = quinc + adic - prest - otros;
+        return [
+          pid, String(f.ID_CEDULA || "").trim(), String(f.NOMBRE_EMPLEADO || "").trim(),
+          String(f.TIPO_PERSONAL || "ADMINISTRATIVO").toUpperCase(),
+          "'" + normalizeAccount(f.CUENTA_BANCARIA),
+          subUsd, tasa, subBs, dias, quinc, adic, prest, otros, neto,
+          String(f.COMENTARIOS || ""), "IA_LOTE", user, now, "ACTIVO"
+        ];
+      });
+
+      await enviarWrite(tabla, registros);
+      document.getElementById("iaPreviewSection").classList.add("hidden");
+      document.getElementById("iaTextoCrudo").value = "";
+    }
+
+    function renderManualForm() {
+      const tabla = document.getElementById("manualTabla").value;
+      const empOpts = `<option value="">-- Seleccionar de Matriz --</option>` +
+        STATE.matriz.map(m => `<option value="${escapeHtml(m.ID_CEDULA)}">${escapeHtml(m.ID_CEDULA)} — ${escapeHtml(m.NOMBRE_EMPLEADO)}</option>`).join("");
+
+      const container = document.getElementById("manualFields");
+      if (tabla === "CALCULO_QUINCENAL") {
+        container.innerHTML = `
+          <div><label>Empleado</label><select id="mEmp" required>${empOpts}</select></div>
+          <div><label>Días Laborados</label><input id="mDias" class="input" type="number" min="1" max="30" value="15" required /></div>
+          <div><label>Adicionales (Bs)</label><input id="mAdic" class="input" type="number" step="0.01" value="0" /></div>
+          <div><label>Desc. Préstamos (Bs)</label><input id="mPrest" class="input" type="number" step="0.01" value="0" /></div>
+          <div><label>Desc. Otros (Bs)</label><input id="mOtros" class="input" type="number" step="0.01" value="0" /></div>
+          <div><label>Comentarios</label><input id="mCom" class="input" type="text" placeholder="Detalle de incidencias" /></div>
+        `;
+      } else if (tabla === "PAGOS_EXTRAORDINARIOS") {
+        container.innerHTML = `
+          <div><label>Empleado</label><select id="mEmp" required>${empOpts}</select></div>
+          <div><label>Base de Cálculo (USD)</label><input id="mBase" class="input" type="number" step="0.01" required /></div>
+          <div><label>Días Trabajados</label><input id="mDias" class="input" type="number" min="1" max="30" value="15" required /></div>
+          <div><label>Descuentos (Bs)</label><input id="mDesc" class="input" type="number" step="0.01" value="0" /></div>
+          <div><label>Comentarios</label><input id="mCom" class="input" type="text" placeholder="Concepto del pago extraordinario" required /></div>
+        `;
+      } else if (tabla === "MATRIZ_EMPLEADOS") {
+        container.innerHTML = `
+          <div><label>Cédula</label><input id="mCed" class="input" placeholder="V-12345678" required /></div>
+          <div><label>Nombre Completo</label><input id="mNom" class="input" required /></div>
+          <div><label>Tipo Personal</label><select id="mTipo"><option>ADMINISTRATIVO</option><option>OBRERO</option><option>DIRECTIVO</option></select></div>
+          <div><label>Cuenta Bancaria (20 díg.)</label><input id="mCta" class="input" maxlength="20" minlength="20" required /></div>
+          <div><label>Subsidio Mensual (USD)</label><input id="mSub" class="input" type="number" step="0.01" required /></div>
+          <div><label>Estatus</label><select id="mEst"><option>ACTIVO</option><option>INACTIVO</option></select></div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div><label>ID Periodo</label><input id="mPid" class="input" value="${currentPeriodId()}" required /></div>
+          <div><label>Fecha de Pago</label><input id="mFec" class="input" type="date" value="${STATE.anio}-${STATE.mes}-${STATE.corte === 'Q1' ? '15' : '30'}" required /></div>
+          <div><label>Tasa BCV (Bs/$)</label><input id="mTasa" class="input" type="number" step="0.01" value="${STATE.tasaBcv}" required /></div>
+          <div><label>Estatus Cierre</label><select id="mEst"><option>BORRADOR</option><option>CERRADO</option><option>PAGADO</option></select></div>
+        `;
+      }
+    }
+
+    async function guardarRegistroManual(ev) {
+      ev.preventDefault();
+      const tabla = document.getElementById("manualTabla").value;
+      const now = new Date().toISOString();
+      const user = STATE.session.nombre;
+      const pid = currentPeriodId();
+      const tasa = STATE.tasaBcv;
+      let row = [];
+
+      if (tabla === "CALCULO_QUINCENAL") {
+        const emp = STATE.matriz.find(m => m.ID_CEDULA === document.getElementById("mEmp").value);
+        if (!emp) return;
+        const dias = num(document.getElementById("mDias").value);
+        const adic = num(document.getElementById("mAdic").value);
+        const prest = num(document.getElementById("mPrest").value);
+        const otros = num(document.getElementById("mOtros").value);
+        const subBs = emp.SUBSIDIO_MENSUAL_USD * tasa;
+        const quinc = (subBs / 30) * dias;
+        const neto = quinc + adic - prest - otros;
+        row = [pid, emp.ID_CEDULA, emp.NOMBRE_EMPLEADO, emp.TIPO_PERSONAL, "'" + emp.CUENTA_BANCARIA, emp.SUBSIDIO_MENSUAL_USD, tasa, subBs, dias, quinc, adic, prest, otros, neto, document.getElementById("mCom").value, "MANUAL", user, now, "ACTIVO"];
+      } else if (tabla === "PAGOS_EXTRAORDINARIOS") {
+        const emp = STATE.matriz.find(m => m.ID_CEDULA === document.getElementById("mEmp").value);
+        if (!emp) return;
+        const base = num(document.getElementById("mBase").value);
+        const dias = num(document.getElementById("mDias").value);
+        const desc = num(document.getElementById("mDesc").value);
+        const cambio = base * tasa, quinc = (cambio / 30) * dias, neto = quinc - desc;
+        row = [pid, emp.ID_CEDULA, emp.NOMBRE_EMPLEADO, "'" + emp.CUENTA_BANCARIA, base, tasa, cambio, dias, quinc, desc, neto, document.getElementById("mCom").value, "MANUAL", user, now, "ACTIVO"];
+      } else if (tabla === "MATRIZ_EMPLEADOS") {
+        row = [document.getElementById("mCed").value.trim(), document.getElementById("mNom").value.trim(), document.getElementById("mTipo").value, "'" + normalizeAccount(document.getElementById("mCta").value), num(document.getElementById("mSub").value), document.getElementById("mEst").value, user, now];
+      } else {
+        const pVal = document.getElementById("mPid").value.trim();
+        row = [pVal, Number(STATE.anio), Number(STATE.mes), STATE.corte, document.getElementById("mFec").value, num(document.getElementById("mTasa").value), document.getElementById("mEst").value, user, now];
+      }
+
+      await enviarWrite(tabla, [row]);
+      document.getElementById("manualForm").reset();
+    }
+
+    async function enviarWrite(tabla, registros) {
+      showToast("Guardando en Google Sheets...");
+      try {
+        const res = await fetch(CONFIG.WRITE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tabla, registros })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data?.mensaje || "Error al escribir");
+        showToast(`Guardado exitoso: ${data.filas_agregadas} fila(s) en ${tabla}.`);
+        await cargarBaseDatos();
+      } catch (err) {
+        showToast("Error al guardar en Google Sheets.", true);
+      }
+    }
+
+    // =========================================================================
+    // EXPORTADOR EXCEL (5 PESTAÑAS) + TXT TODO TICKET INTEGRAL + ENVÍO WH 4
+    // =========================================================================
+    function buildCierreWorkbook() {
+      const bonif = getFilteredBonif();
+      const extra = getFilteredExtra();
+      const c = STATE.cuadre;
+      const pid = currentPeriodId();
+      const tasa = Number(STATE.tasaBcv || 0);
+      const totalPagos = bonif.length + extra.length;
+      const totalNetoBs = c.totalBonifNeto + c.totalExtraNeto;
+      const totalNetoUsd = tasa > 0 ? totalNetoBs / tasa : 0;
+      const totalDedBs = c.bonifHaberDed + c.extraHaberDed;
+      const empleadosUnicos = new Set([...bonif.map(r => r.ID_CEDULA), ...extra.map(r => r.ID_CEDULA)]).size;
+      const activosMatriz = STATE.matriz.filter(m => String(m.ESTATUS).toUpperCase() === "ACTIVO").length;
+      const cobertura = activosMatriz > 0 ? Math.round((bonif.length / activosMatriz) * 100) : 0;
+      const ratioDed = c.bonifDebe > 0 ? ((c.bonifHaberDed / c.bonifDebe) * 100) : 0;
+
+      const wb = XLSX.utils.book_new();
+
+      // Paleta ejecutiva replicada del reporte maestro
+      const B_THIN = {
+        top: { style: "thin", color: { rgb: "D9E1F2" } },
+        bottom: { style: "thin", color: { rgb: "D9E1F2" } },
+        left: { style: "thin", color: { rgb: "D9E1F2" } },
+        right: { style: "thin", color: { rgb: "D9E1F2" } }
+      };
+      const B_TOTAL = {
+        top: { style: "thin", color: { rgb: "1F4E79" } },
+        bottom: { style: "double", color: { rgb: "1F4E79" } },
+        left: { style: "thin", color: { rgb: "D9E1F2" } },
+        right: { style: "thin", color: { rgb: "D9E1F2" } }
+      };
+
+      const st = {
+        banner:    { font: { name: "Arial", sz: 15, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "1F4E79" } }, alignment: { horizontal: "left", vertical: "center" } },
+        subBanner: { font: { name: "Arial", sz: 10, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "2D74B6" } }, alignment: { horizontal: "left", vertical: "center" } },
+        kpiHdr: (rgb) => ({ font: { name: "Arial", sz: 9, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: rgb } }, alignment: { horizontal: "center", vertical: "center", wrapText: true }, border: B_THIN }),
+        kpiVal: (sz, fmt) => ({ font: { name: "Arial", sz: sz, bold: true, color: { rgb: "1F4E79" } }, fill: { fgColor: { rgb: "DDEBF7" } }, alignment: { horizontal: "center", vertical: "center" }, numFmt: fmt || "General", border: B_THIN }),
+        okBar:     { font: { name: "Arial", sz: 9, bold: true, color: { rgb: "548235" } }, fill: { fgColor: { rgb: "E1EEDA" } }, alignment: { horizontal: "center", vertical: "center" }, border: B_THIN },
+        secHdr: (rgb) => ({ font: { name: "Arial", sz: 10, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: rgb } }, alignment: { horizontal: "left", vertical: "center" } }),
+        ptRow:     { font: { name: "Arial", sz: 9, color: { rgb: "1F2937" } }, fill: { fgColor: { rgb: "FBE3D5" } }, alignment: { horizontal: "left", vertical: "center", wrapText: true }, border: B_THIN },
+        ptBlue:    { font: { name: "Arial", sz: 10, color: { rgb: "1F2937" } }, fill: { fgColor: { rgb: "DDEAF7" } }, alignment: { horizontal: "left", vertical: "center", wrapText: true }, border: B_THIN },
+        tblHdr:    { font: { name: "Arial", sz: 9, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "2D74B6" } }, alignment: { horizontal: "center", vertical: "center", wrapText: true }, border: B_THIN },
+        tblHdrDk:  { font: { name: "Arial", sz: 9, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "1E497C" } }, alignment: { horizontal: "center", vertical: "center", wrapText: true }, border: B_THIN },
+        cellTxt:   { font: { name: "Arial", sz: 9, color: { rgb: "111827" } }, alignment: { horizontal: "left", vertical: "center" }, border: B_THIN },
+        cellCtr:   { font: { name: "Arial", sz: 9, color: { rgb: "111827" } }, alignment: { horizontal: "center", vertical: "center" }, border: B_THIN },
+        cellNum: (fmt) => ({ font: { name: "Arial", sz: 9, color: { rgb: "111827" } }, alignment: { horizontal: "right", vertical: "center" }, numFmt: fmt || "#,##0.00", border: B_THIN }),
+        totTxt:    { font: { name: "Arial", sz: 9, bold: true, color: { rgb: "111827" } }, fill: { fgColor: { rgb: "FFF1CC" } }, alignment: { horizontal: "left", vertical: "center" }, border: B_TOTAL },
+        totNum: (fmt) => ({ font: { name: "Arial", sz: 9, bold: true, color: { rgb: "111827" } }, fill: { fgColor: { rgb: "FFF1CC" } }, alignment: { horizontal: "right", vertical: "center" }, numFmt: fmt || "#,##0.00", border: B_TOTAL }),
+        topTotTxt: { font: { name: "Arial", sz: 10, bold: true, color: { rgb: "111827" } }, fill: { fgColor: { rgb: "DDEAF7" } }, alignment: { horizontal: "left", vertical: "center" }, border: B_THIN },
+        topTotOk:  { font: { name: "Arial", sz: 10, bold: true, color: { rgb: "217233" } }, fill: { fgColor: { rgb: "DDEAF7" } }, alignment: { horizontal: "center", vertical: "center" }, border: B_THIN },
+        topTotNum: (fmt) => ({ font: { name: "Arial", sz: 10, bold: true, color: { rgb: "111827" } }, fill: { fgColor: { rgb: "DDEAF7" } }, alignment: { horizontal: "right", vertical: "center" }, numFmt: fmt || "#,##0.00", border: B_THIN }),
+        sideHdr:   { font: { name: "Arial", sz: 10, bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "1F4E79" } }, alignment: { horizontal: "left", vertical: "center" } },
+        sideTxt:   { font: { name: "Arial", sz: 8, color: { rgb: "374151" } }, fill: { fgColor: { rgb: "F8FAFC" } }, alignment: { horizontal: "left", vertical: "top", wrapText: true }, border: B_THIN },
+        title14:   { font: { name: "Arial", sz: 14, bold: true, color: { rgb: "1E497C" } }, alignment: { horizontal: "left", vertical: "center" } },
+        title16:   { font: { name: "Arial", sz: 16, bold: true, color: { rgb: "1E497C" } }, alignment: { horizontal: "left", vertical: "center" } },
+        subGrey:   { font: { name: "Arial", sz: 10, color: { rgb: "666666" } }, alignment: { horizontal: "left", vertical: "center" } },
+        recCol1:   { font: { name: "Arial", sz: 10, bold: true, color: { rgb: "111827" } }, fill: { fgColor: { rgb: "FCE5D8" } }, alignment: { horizontal: "left", vertical: "center", wrapText: true }, border: B_THIN },
+        recBody:   { font: { name: "Arial", sz: 10, color: { rgb: "111827" } }, alignment: { horizontal: "left", vertical: "center", wrapText: true }, border: B_THIN }
+      };
+
+      const setCell = (ws, addr, v, s, t) => {
+        ws[addr] = { v, t: t || (typeof v === "number" ? "n" : "s"), s };
+      };
+      const fillRangeStyle = (ws, c1, r1, c2, r2, s) => {
+        for (let r = r1; r <= r2; r++) {
+          for (let cIdx = c1; cIdx <= c2; cIdx++) {
+            const addr = XLSX.utils.encode_cell({ c: cIdx, r: r });
+            if (!ws[addr]) ws[addr] = { v: "", t: "s", s };
+            else ws[addr].s = s;
+          }
+        }
+      };
+
+      // =====================================================================
+      // HOJA 1: RESUMEN FORMATO (Dashboard Ejecutivo en 1 Pantalla)
+      // =====================================================================
+      const wsRes = {};
+      wsRes["!views"] = [{ showGridLines: false }];
+      wsRes["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } },
+        { s: { r: 3, c: 1 }, e: { r: 3, c: 2 } }, { s: { r: 4, c: 1 }, e: { r: 4, c: 2 } },
+        { s: { r: 3, c: 3 }, e: { r: 3, c: 4 } }, { s: { r: 4, c: 3 }, e: { r: 4, c: 4 } },
+        { s: { r: 3, c: 5 }, e: { r: 3, c: 6 } }, { s: { r: 4, c: 5 }, e: { r: 4, c: 6 } },
+        { s: { r: 3, c: 7 }, e: { r: 3, c: 8 } }, { s: { r: 4, c: 7 }, e: { r: 4, c: 8 } },
+        { s: { r: 5, c: 0 }, e: { r: 5, c: 8 } },
+        { s: { r: 7, c: 0 }, e: { r: 7, c: 8 } },
+        { s: { r: 8, c: 0 }, e: { r: 8, c: 8 } },
+        { s: { r: 9, c: 0 }, e: { r: 9, c: 8 } },
+        { s: { r: 10, c: 0 }, e: { r: 10, c: 8 } },
+        { s: { r: 11, c: 0 }, e: { r: 11, c: 8 } },
+        { s: { r: 12, c: 0 }, e: { r: 12, c: 8 } },
+        { s: { r: 14, c: 0 }, e: { r: 14, c: 8 } },
+        { s: { r: 22, c: 0 }, e: { r: 22, c: 8 } }
+      ];
+
+      setCell(wsRes, "A1", "CREDIMARA — BONIFICACIONES Y PAGOS EXTRAORDINARIOS - RESUMEN", st.banner);
+      fillRangeStyle(wsRes, 0, 0, 8, 0, st.banner);
+      setCell(wsRes, "A2", `PERIODO: ${pid}  |  TASA BCV: Bs. ${tasa.toFixed(2)}  |  GENERADO POR: ${STATE.session.nombre} (Dep. Talento Humano)`, st.subBanner);
+      fillRangeStyle(wsRes, 0, 1, 8, 1, st.subBanner);
+
+      // 5 Tarjetas KPI
+      setCell(wsRes, "A4", "PAGOS A REALIZAR", st.kpiHdr("1F4E79"));
+      setCell(wsRes, "B4", "TOTAL A TRANSFERIR Bs.", st.kpiHdr("548235")); fillRangeStyle(wsRes, 1, 3, 2, 3, st.kpiHdr("548235"));
+      setCell(wsRes, "D4", "EQUIV. TOTAL USD", st.kpiHdr("EC7C30")); fillRangeStyle(wsRes, 3, 3, 4, 3, st.kpiHdr("EC7C30"));
+      setCell(wsRes, "F4", "EMPLEADOS", st.kpiHdr("2D74B6")); fillRangeStyle(wsRes, 5, 3, 6, 3, st.kpiHdr("2D74B6"));
+      setCell(wsRes, "H4", "DEDUCCIONES Bs.", st.kpiHdr("666666")); fillRangeStyle(wsRes, 7, 3, 8, 3, st.kpiHdr("666666"));
+
+      setCell(wsRes, "A5", totalPagos, st.kpiVal(18, "#,##0"), "n");
+      setCell(wsRes, "B5", Number(totalNetoBs.toFixed(2)), st.kpiVal(14, "#,##0.00"), "n"); fillRangeStyle(wsRes, 1, 4, 2, 4, st.kpiVal(14, "#,##0.00"));
+      setCell(wsRes, "D5", Number(totalNetoUsd.toFixed(2)), st.kpiVal(14, "$ #,##0.00"), "n"); fillRangeStyle(wsRes, 3, 4, 4, 4, st.kpiVal(14, "$ #,##0.00"));
+      setCell(wsRes, "F5", empleadosUnicos, st.kpiVal(18, "#,##0"), "n"); fillRangeStyle(wsRes, 5, 4, 6, 4, st.kpiVal(18, "#,##0"));
+      setCell(wsRes, "H5", Number(totalDedBs.toFixed(2)), st.kpiVal(14, "#,##0.00"), "n"); fillRangeStyle(wsRes, 7, 4, 8, 4, st.kpiVal(14, "#,##0.00"));
+
+      setCell(wsRes, "A6", "✔ CUADRE CERO OK — Cuadra con Nómina Bonificación, Extraordinarios, Relación Contable A2 y TXT Todo Ticket", st.okBar);
+      fillRangeStyle(wsRes, 0, 5, 8, 5, st.okBar);
+
+      // Guía lateral (Columna K)
+      setCell(wsRes, "K1", "¿QUÉ HAY EN ESTA HOJA?", st.sideHdr);
+      setCell(wsRes, "K2", "QUÉ ES: primera hoja ejecutiva del cierre. Resume todo el periodo en una sola pantalla.", st.sideTxt);
+      setCell(wsRes, "K4", "TARJETAS SUPERIORES: total de pagos, monto neto en Bs. y USD, trabajadores cubiertos y deducciones.", st.sideTxt);
+      setCell(wsRes, "K5", "PUNTOS IMPORTANTES: resumen rápido del cierre en lenguaje claro para gerencia.", st.sideTxt);
+      setCell(wsRes, "K6", "TABLAS: desglose por tipo de personal (Administrativo, Obrero, Directivo) y por concepto de pago.", st.sideTxt);
+      setCell(wsRes, "K8", "OTRAS HOJAS: INFORME (análisis gerencial), NÓMINA BONIFICACIÓN, PAGOS EXTRAORDINARIOS, RELACIÓN CONTABLE A2 y BASE TXT TODO TICKET.", st.sideTxt);
+
+      // 5 Puntos Importantes
+      setCell(wsRes, "A8", "PUNTOS IMPORTANTES DEL PERIODO", st.secHdr("EC7C30"));
+      fillRangeStyle(wsRes, 0, 7, 8, 7, st.secHdr("EC7C30"));
+      const puntosResumen = [
+        `1. Se procesan ${totalPagos} pago(s) (${bonif.length} bonificación regular y ${extra.length} extraordinarios) para ${empleadosUnicos} empleado(s).`,
+        `2. Total neto a transferir por Todo Ticket Integral: Bs. ${totalNetoBs.toLocaleString("es-VE", {minimumFractionDigits:2, maximumFractionDigits:2})} ($ ${totalNetoUsd.toFixed(2)}) a Tasa BCV ${tasa.toFixed(2)}.`,
+        `3. Deducciones totales (cuenta 1.1.02.01.02): Bs. ${totalDedBs.toLocaleString("es-VE", {minimumFractionDigits:2, maximumFractionDigits:2})} (${ratioDed.toFixed(1)}% del bruto de bonificación).`,
+        `4. Cobertura frente a la matriz activa (${activosMatriz} empleados): ${cobertura}%.`,
+        `5. Cuadre Cero verificado: DEBE 6.1.02.03.18 igual a HABER 1.1.02.01.02 + Neto Transferido.`
+      ];
+      puntosResumen.forEach((txt, i) => {
+        setCell(wsRes, `A${9 + i}`, txt, st.ptRow);
+        fillRangeStyle(wsRes, 0, 8 + i, 8, 8 + i, st.ptRow);
+      });
+
+      // Tabla 1: POR TIPO DE PERSONAL
+      setCell(wsRes, "A15", "POR TIPO DE PERSONAL (NÓMINA DE BONIFICACIÓN)", st.secHdr("1F4E79"));
+      fillRangeStyle(wsRes, 0, 14, 8, 14, st.secHdr("1F4E79"));
+      ["TIPO DE PERSONAL", "EMPLEADOS", "MONTO QUINCENAL Bs.", "ADICIONALES Bs.", "DEDUCCIONES Bs.", "NETO TRANSFERIR Bs.", "EQUIV. USD", "% DEL TOTAL"].forEach((h, i) => {
+        setCell(wsRes, XLSX.utils.encode_cell({ c: i, r: 15 }), h, st.tblHdr);
+      });
+      const tipos = ["ADMINISTRATIVO", "OBRERO", "DIRECTIVO"];
+      tipos.forEach((tp, idx) => {
+        const sub = bonif.filter(r => String(r.TIPO_PERSONAL).toUpperCase() === tp);
+        const sQ = sub.reduce((a, b) => a + b.MONTO_QUINCENAL_BS, 0);
+        const sA = sub.reduce((a, b) => a + b.ADICIONALES_BS, 0);
+        const sD = sub.reduce((a, b) => a + b.DESCUENTOS_PRESTAMOS_BS + b.DESCUENTOS_OTROS_BS, 0);
+        const sN = sub.reduce((a, b) => a + b.MONTO_A_TRANSFERIR_BS, 0);
+        const rIdx = 16 + idx;
+        setCell(wsRes, `A${rIdx+1}`, tp, st.cellTxt);
+        setCell(wsRes, `B${rIdx+1}`, sub.length, st.cellNum("#,##0"), "n");
+        setCell(wsRes, `C${rIdx+1}`, Number(sQ.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `D${rIdx+1}`, Number(sA.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `E${rIdx+1}`, Number(sD.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `F${rIdx+1}`, Number(sN.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `G${rIdx+1}`, tasa > 0 ? Number((sN / tasa).toFixed(2)) : 0, st.cellNum("$ #,##0.00"), "n");
+        setCell(wsRes, `H${rIdx+1}`, c.totalBonifNeto > 0 ? sN / c.totalBonifNeto : 0, st.cellNum("0.0%"), "n");
+      });
+      // Fila TOTAL Tabla 1 (row 20 -> idx 19)
+      setCell(wsRes, "A20", "TOTAL BONIFICACIÓN", st.totTxt);
+      setCell(wsRes, "B20", bonif.length, st.totNum("#,##0"), "n");
+      setCell(wsRes, "C20", Number(c.sumQuinc.toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "D20", Number(c.sumAdic.toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "E20", Number(c.bonifHaberDed.toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "F20", Number(c.totalBonifNeto.toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "G20", tasa > 0 ? Number((c.totalBonifNeto / tasa).toFixed(2)) : 0, st.totNum("$ #,##0.00"), "n");
+      setCell(wsRes, "H20", bonif.length > 0 ? 1 : 0, st.totNum("0.0%"), "n");
+
+      // Tabla 2: POR CONCEPTO DE PAGO
+      setCell(wsRes, "A23", "RESUMEN CONSOLIDADO POR CONCEPTO DE PAGO", st.secHdr("548235"));
+      fillRangeStyle(wsRes, 0, 22, 8, 22, st.secHdr("548235"));
+      ["CONCEPTO DE PAGO", "REGISTROS", "BRUTO (Bs.)", "ADICIONALES (Bs.)", "DEDUCCIONES (Bs.)", "NETO TRANSFERIR (Bs.)", "EQUIV. USD", "% DEL TOTAL"].forEach((h, i) => {
+        setCell(wsRes, XLSX.utils.encode_cell({ c: i, r: 23 }), h, st.tblHdr);
+      });
+      const conceptos = [
+        ["Nómina de Bonificación Regular", bonif.length, c.sumQuinc, c.sumAdic, c.bonifHaberDed, c.totalBonifNeto],
+        ["Pagos Extraordinarios", extra.length, c.extraDebe, 0, c.extraHaberDed, c.totalExtraNeto]
+      ];
+      conceptos.forEach((row, idx) => {
+        const rNum = 25 + idx;
+        setCell(wsRes, `A${rNum}`, row[0], st.cellTxt);
+        setCell(wsRes, `B${rNum}`, row[1], st.cellNum("#,##0"), "n");
+        setCell(wsRes, `C${rNum}`, Number(row[2].toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `D${rNum}`, Number(row[3].toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `E${rNum}`, Number(row[4].toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `F${rNum}`, Number(row[5].toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsRes, `G${rNum}`, tasa > 0 ? Number((row[5] / tasa).toFixed(2)) : 0, st.cellNum("$ #,##0.00"), "n");
+        setCell(wsRes, `H${rNum}`, totalNetoBs > 0 ? row[5] / totalNetoBs : 0, st.cellNum("0.0%"), "n");
+      });
+      setCell(wsRes, "A27", "TOTAL GENERAL CONSOLIDADO", st.totTxt);
+      setCell(wsRes, "B27", totalPagos, st.totNum("#,##0"), "n");
+      setCell(wsRes, "C27", Number((c.sumQuinc + c.extraDebe).toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "D27", Number(c.sumAdic.toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "E27", Number(totalDedBs.toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "F27", Number(totalNetoBs.toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsRes, "G27", Number(totalNetoUsd.toFixed(2)), st.totNum("$ #,##0.00"), "n");
+      setCell(wsRes, "H27", totalNetoBs > 0 ? 1 : 0, st.totNum("0.0%"), "n");
+
+      wsRes["!ref"] = "A1:K28";
+      wsRes["!cols"] = [
+        { wch: 32 }, { wch: 13 }, { wch: 19 }, { wch: 16 }, { wch: 16 },
+        { wch: 20 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 3 }, { wch: 44 }
+      ];
+      wsRes["!rows"] = [
+        { hpt: 30 }, { hpt: 24 }, { hpt: 10 }, { hpt: 24 }, { hpt: 32 }, { hpt: 24 },
+        { hpt: 12 }, { hpt: 24 }, { hpt: 24 }, { hpt: 24 }, { hpt: 24 }, { hpt: 24 }, { hpt: 24 },
+        { hpt: 12 }, { hpt: 24 }, { hpt: 28 }, { hpt: 20 }, { hpt: 20 }, { hpt: 20 }, { hpt: 22 },
+        { hpt: 12 }, { hpt: 10 }, { hpt: 24 }, { hpt: 28 }, { hpt: 20 }, { hpt: 20 }, { hpt: 22 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsRes, "RESUMEN FORMATO");
+
+      // =====================================================================
+      // HOJA 2: INFORME (Informe a la Gerencia)
+      // =====================================================================
+      const wsInf = {};
+      wsInf["!views"] = [{ showGridLines: false }];
+      wsInf["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 3 } },
+        { s: { r: 3, c: 0 }, e: { r: 3, c: 3 } },
+        { s: { r: 4, c: 0 }, e: { r: 4, c: 3 } },
+        { s: { r: 5, c: 0 }, e: { r: 5, c: 3 } },
+        { s: { r: 6, c: 0 }, e: { r: 6, c: 3 } },
+        { s: { r: 7, c: 0 }, e: { r: 7, c: 3 } },
+        { s: { r: 8, c: 0 }, e: { r: 8, c: 3 } },
+        { s: { r: 10, c: 0 }, e: { r: 10, c: 3 } }
+      ];
+      setCell(wsInf, "A1", "INFORME A LA GERENCIA — BONIFICACIONES Y PAGOS EXTRAORDINARIOS", st.title16);
+      setCell(wsInf, "A2", `PERIODO: ${pid}  |  TASA BCV: Bs. ${tasa.toFixed(2)}  |  DEP. TALENTO HUMANO`, st.subGrey);
+      setCell(wsInf, "A4", "5 PUNTOS CLAVE", st.secHdr("1E497C")); fillRangeStyle(wsInf, 0, 3, 3, 3, st.secHdr("1E497C"));
+      puntosResumen.forEach((p, i) => {
+        setCell(wsInf, `A${5 + i}`, p, st.ptBlue);
+        fillRangeStyle(wsInf, 0, 4 + i, 3, 4 + i, st.ptBlue);
+      });
+      setCell(wsInf, "A11", "RECOMENDACIONES OPERATIVAS Y DE CONTROL", st.secHdr("ED7C30")); fillRangeStyle(wsInf, 0, 10, 3, 10, st.secHdr("ED7C30"));
+      ["RECOMENDACIÓN", "DATO QUE LA SUSTENTA", "ACCIÓN CONCRETA", "INDICADOR Y META"].forEach((h, i) => {
+        setCell(wsInf, XLSX.utils.encode_cell({ c: i, r: 11 }), h, st.tblHdrDk);
+      });
+      const recsGerencia = [
+        [
+          "1. Verificar cobertura de la matriz activa",
+          `Cobertura actual: ${cobertura}% (${bonif.length} de ${activosMatriz} empleados activos).`,
+          cobertura < 100 ? `Validar los ${activosMatriz - bonif.length} empleado(s) sin registro antes del pago.` : "Cobertura completa: autorizar pago en Finanzas.",
+          "Cobertura de matriz. Meta: 100%."
+        ],
+        [
+          "2. Validar Tasa BCV fecha valor",
+          `Cierre calculado a Tasa BCV oficial de Bs. ${tasa.toFixed(2)}.`,
+          "Confirmar con Tesorería que la tasa coincide exactamente con el día de abono en cuenta.",
+          "Diferencia cambiaria. Meta: Bs. 0,00."
+        ],
+        [
+          "3. Archivar soportes bancarios y asiento A2",
+          `TXT Todo Ticket: Bs. ${totalNetoBs.toFixed(2)} | Deducciones 1.1.02.01.02: Bs. ${totalDedBs.toFixed(2)}.`,
+          "Remitir TXT a Finanzas y entregar Relación Contable A2 a Administración/Contabilidad tras confirmar abono.",
+          "Cuadre Cero A2/TXT. Meta: 0 descuadres."
+        ]
+      ];
+      recsGerencia.forEach((row, i) => {
+        const rNum = 13 + i;
+        setCell(wsInf, `A${rNum}`, row[0], st.recCol1);
+        setCell(wsInf, `B${rNum}`, row[1], st.recBody);
+        setCell(wsInf, `C${rNum}`, row[2], st.recBody);
+        setCell(wsInf, `D${rNum}`, row[3], st.recBody);
+      });
+      wsInf["!ref"] = "A1:D16";
+      wsInf["!cols"] = [{ wch: 30 }, { wch: 36 }, { wch: 44 }, { wch: 28 }];
+      wsInf["!rows"] = [
+        { hpt: 28 }, { hpt: 18 }, { hpt: 10 }, { hpt: 22 },
+        { hpt: 26 }, { hpt: 26 }, { hpt: 26 }, { hpt: 26 }, { hpt: 26 },
+        { hpt: 12 }, { hpt: 22 }, { hpt: 24 }, { hpt: 52 }, { hpt: 52 }, { hpt: 52 }
+      ];
+      XLSX.utils.book_append_sheet(wb, wsInf, "INFORME");
+
+      // =====================================================================
+      // HOJA 3: NÓMINA BONIFICACIÓN (Estilo DETALLADO / CONSOLIDADO)
+      // =====================================================================
+      const wsBonif = {};
+      setCell(wsBonif, "A2", `NÓMINA DE BONIFICACIÓN — PERIODO ${pid} (Tasa BCV: Bs. ${tasa.toFixed(2)})`, st.title14);
+      const bonifHdrs = ["CÉDULA","EMPLEADO","TIPO","CUENTA BANCARIA","SUB. USD","TASA BCV","SUB. MENSUAL Bs.","DÍAS","MONTO QUINCENAL Bs.","ADICIONALES Bs.","DESC. PRÉSTAMOS","DESC. OTROS","NETO TRANSFERIR Bs.","COMENTARIOS"];
+      bonifHdrs.forEach((h, i) => setCell(wsBonif, XLSX.utils.encode_cell({ c: i, r: 2 }), h, st.tblHdrDk));
+      // Fila 4: TOTAL GENERAL arriba (como en CONSOLIDADO)
+      fillRangeStyle(wsBonif, 0, 3, 13, 3, st.topTotTxt);
+      setCell(wsBonif, "A4", "TOTAL GENERAL", st.topTotTxt);
+      setCell(wsBonif, "B4", "✔ cuadra", st.topTotOk);
+      setCell(wsBonif, "E4", Number(bonif.reduce((a,b)=>a+b.SUBSIDIO_MENSUAL_USD,0).toFixed(2)), st.topTotNum("$ #,##0.00"), "n");
+      setCell(wsBonif, "I4", Number(c.sumQuinc.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+      setCell(wsBonif, "J4", Number(c.sumAdic.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+      setCell(wsBonif, "K4", Number(c.sumPrest.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+      setCell(wsBonif, "L4", Number(c.sumOtros.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+      setCell(wsBonif, "M4", Number(c.totalBonifNeto.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+
+      bonif.forEach((r, idx) => {
+        const rn = 5 + idx;
+        setCell(wsBonif, `A${rn}`, r.ID_CEDULA, st.cellCtr);
+        setCell(wsBonif, `B${rn}`, r.NOMBRE_EMPLEADO, st.cellTxt);
+        setCell(wsBonif, `C${rn}`, r.TIPO_PERSONAL, st.cellCtr);
+        setCell(wsBonif, `D${rn}`, r.CUENTA_BANCARIA, { ...st.cellCtr, numFmt: "@" }, "s");
+        setCell(wsBonif, `E${rn}`, Number(r.SUBSIDIO_MENSUAL_USD), st.cellNum("$ #,##0.00"), "n");
+        setCell(wsBonif, `F${rn}`, Number(r.TASA_BCV), st.cellNum("#,##0.00"), "n");
+        setCell(wsBonif, `G${rn}`, Number(r.SUBSIDIO_MENSUAL_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsBonif, `H${rn}`, Number(r.DIAS_LABORADOS), st.cellNum("#,##0"), "n");
+        setCell(wsBonif, `I${rn}`, Number(r.MONTO_QUINCENAL_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsBonif, `J${rn}`, Number(r.ADICIONALES_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsBonif, `K${rn}`, Number(r.DESCUENTOS_PRESTAMOS_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsBonif, `L${rn}`, Number(r.DESCUENTOS_OTROS_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsBonif, `M${rn}`, Number(r.MONTO_A_TRANSFERIR_BS.toFixed(2)), { ...st.cellNum("#,##0.00"), font: { name: "Arial", sz: 9, bold: true, color: { rgb: "1F4E79" } } }, "n");
+        setCell(wsBonif, `N${rn}`, r.COMENTARIOS || "", st.cellTxt);
+      });
+      wsBonif["!ref"] = `A1:N${Math.max(5, 4 + bonif.length)}`;
+      wsBonif["!cols"] = [
+        { wch: 14 }, { wch: 28 }, { wch: 16 }, { wch: 23 }, { wch: 12 }, { wch: 11 },
+        { wch: 18 }, { wch: 8 }, { wch: 18 }, { wch: 15 }, { wch: 15 }, { wch: 14 }, { wch: 19 }, { wch: 30 }
+      ];
+      wsBonif["!rows"] = [{ hpt: 8 }, { hpt: 22 }, { hpt: 36 }, { hpt: 22 }];
+      XLSX.utils.book_append_sheet(wb, wsBonif, "NÓMINA BONIFICACIÓN");
+
+      // =====================================================================
+      // HOJA 4: PAGOS EXTRAORDINARIOS
+      // =====================================================================
+      const wsExtra = {};
+      setCell(wsExtra, "A2", `PAGOS EXTRAORDINARIOS — PERIODO ${pid} (Tasa BCV: Bs. ${tasa.toFixed(2)})`, st.title14);
+      const extraHdrs = ["CÉDULA","EMPLEADO","CUENTA OPCIONAL","BASE USD","TASA BCV","CAMBIO Bs.","DÍAS","MONTO QUINCENAL Bs.","DESCUENTOS Bs.","MONTO A CANCELAR Bs.","COMENTARIOS"];
+      extraHdrs.forEach((h, i) => setCell(wsExtra, XLSX.utils.encode_cell({ c: i, r: 2 }), h, st.tblHdrDk));
+      fillRangeStyle(wsExtra, 0, 3, 10, 3, st.topTotTxt);
+      setCell(wsExtra, "A4", "TOTAL GENERAL", st.topTotTxt);
+      setCell(wsExtra, "B4", "✔ cuadra", st.topTotOk);
+      setCell(wsExtra, "H4", Number(c.extraDebe.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+      setCell(wsExtra, "I4", Number(c.extraHaberDed.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+      setCell(wsExtra, "J4", Number(c.totalExtraNeto.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+
+      extra.forEach((r, idx) => {
+        const rn = 5 + idx;
+        setCell(wsExtra, `A${rn}`, r.ID_CEDULA, st.cellCtr);
+        setCell(wsExtra, `B${rn}`, r.NOMBRE_EMPLEADO, st.cellTxt);
+        setCell(wsExtra, `C${rn}`, r.CUENTA_OPCIONAL, { ...st.cellCtr, numFmt: "@" }, "s");
+        setCell(wsExtra, `D${rn}`, Number(r.BASE_CALCULO_USD), st.cellNum("$ #,##0.00"), "n");
+        setCell(wsExtra, `E${rn}`, Number(r.TASA_BCV), st.cellNum("#,##0.00"), "n");
+        setCell(wsExtra, `F${rn}`, Number(r.CAMBIO_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsExtra, `G${rn}`, Number(r.DIAS_TRABAJADOS), st.cellNum("#,##0"), "n");
+        setCell(wsExtra, `H${rn}`, Number(r.MONTO_QUINCENAL_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsExtra, `I${rn}`, Number(r.DESCUENTOS_BS.toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsExtra, `J${rn}`, Number(r.MONTO_A_CANCELAR_BS.toFixed(2)), { ...st.cellNum("#,##0.00"), font: { name: "Arial", sz: 9, bold: true, color: { rgb: "1F4E79" } } }, "n");
+        setCell(wsExtra, `K${rn}`, r.COMENTARIOS || "", st.cellTxt);
+      });
+      wsExtra["!ref"] = `A1:K${Math.max(5, 4 + extra.length)}`;
+      wsExtra["!cols"] = [
+        { wch: 14 }, { wch: 28 }, { wch: 23 }, { wch: 12 }, { wch: 11 },
+        { wch: 16 }, { wch: 8 }, { wch: 19 }, { wch: 15 }, { wch: 20 }, { wch: 32 }
+      ];
+      wsExtra["!rows"] = [{ hpt: 8 }, { hpt: 22 }, { hpt: 36 }, { hpt: 22 }];
+      XLSX.utils.book_append_sheet(wb, wsExtra, "PAGOS EXTRAORDINARIOS");
+
+      // =====================================================================
+      // HOJA 5: RELACIÓN CONTABLE A2
+      // =====================================================================
+      const wsConta = {};
+      setCell(wsConta, "A2", `RELACIÓN CONTABLE SISTEMA A2 — PERIODO ${pid}`, st.title14);
+      ["SECCIÓN","CÓDIGO CUENTA","DESCRIPCIÓN","DEBE (Bs.)","HABER (Bs.)"].forEach((h, i) => {
+        setCell(wsConta, XLSX.utils.encode_cell({ c: i, r: 2 }), h, st.tblHdrDk);
+      });
+      const contaRows = [
+        ["Bonificación", "6.1.02.03.18", "Subsidio Empleados (Bruto: Quincenal + Adicionales)", c.bonifDebe, 0],
+        ["Bonificación", "1.1.02.01.02", "Cuentas por Cobrar Empleados (Préstamos / Anticipos)", 0, c.sumPrest],
+        ["Bonificación", "1.1.02.01.02", "Otras Deducciones Empleados (HCM / Varios)", 0, c.sumOtros],
+        ["Bonificación", "BANCOS / TXT", "Neto Transferido Nómina de Bonificación", 0, c.totalBonifNeto],
+        ["Extraordinarios", "6.1.02.03.18", "Subsidio / Bonificaciones Extraordinarias (Bruto)", c.extraDebe, 0],
+        ["Extraordinarios", "1.1.02.01.02", "Deducciones Pagos Extraordinarios", 0, c.extraHaberDed],
+        ["Extraordinarios", "BANCOS / TXT", "Neto Cancelado Pagos Extraordinarios", 0, c.totalExtraNeto]
+      ];
+      contaRows.forEach((r, idx) => {
+        const rn = 4 + idx;
+        setCell(wsConta, `A${rn}`, r[0], st.cellCtr);
+        setCell(wsConta, `B${rn}`, r[1], { ...st.cellCtr, font: { name: "Arial", sz: 9, bold: true, color: { rgb: "1F4E79" } } });
+        setCell(wsConta, `C${rn}`, r[2], st.cellTxt);
+        setCell(wsConta, `D${rn}`, Number(r[3].toFixed(2)), st.cellNum("#,##0.00"), "n");
+        setCell(wsConta, `E${rn}`, Number(r[4].toFixed(2)), st.cellNum("#,##0.00"), "n");
+      });
+      setCell(wsConta, "A11", "BALANCE TOTAL", st.totTxt);
+      setCell(wsConta, "B11", "✔ CUADRE CERO", st.topTotOk);
+      setCell(wsConta, "C11", "DEBE = HABER + NETO TRANSFERIDO", st.totTxt);
+      setCell(wsConta, "D11", Number((c.bonifDebe + c.extraDebe).toFixed(2)), st.totNum("#,##0.00"), "n");
+      setCell(wsConta, "E11", Number((c.bonifHaberDed + c.totalBonifNeto + c.extraHaberDed + c.totalExtraNeto).toFixed(2)), st.totNum("#,##0.00"), "n");
+      wsConta["!ref"] = "A1:E12";
+      wsConta["!cols"] = [{ wch: 18 }, { wch: 18 }, { wch: 48 }, { wch: 20 }, { wch: 20 }];
+      wsConta["!rows"] = [{ hpt: 8 }, { hpt: 22 }, { hpt: 32 }];
+      XLSX.utils.book_append_sheet(wb, wsConta, "RELACIÓN CONTABLE A2");
+
+      // =====================================================================
+      // HOJA 6: BASE TXT TODO TICKET
+      // =====================================================================
+      const wsTxt = {};
+      setCell(wsTxt, "A2", `BASE BANCARIA TXT TODO TICKET INTEGRAL — PERIODO ${pid}`, st.title14);
+      ["CÉDULA","NOMBRE EMPLEADO","CUENTA BANCARIA (20 DÍG.)","MONTO A TRANSFERIR (Bs.)","CONCEPTO"].forEach((h, i) => {
+        setCell(wsTxt, XLSX.utils.encode_cell({ c: i, r: 2 }), h, st.tblHdrDk);
+      });
+      const txtRows = [
+        ...bonif.map(r => [r.ID_CEDULA, r.NOMBRE_EMPLEADO, r.CUENTA_BANCARIA, Number(r.MONTO_A_TRANSFERIR_BS.toFixed(2)), "BONIFICACION " + pid]),
+        ...extra.map(r => [r.ID_CEDULA, r.NOMBRE_EMPLEADO, r.CUENTA_OPCIONAL, Number(r.MONTO_A_CANCELAR_BS.toFixed(2)), "EXTRAORDINARIO " + pid])
+      ];
+      fillRangeStyle(wsTxt, 0, 3, 4, 3, st.topTotTxt);
+      setCell(wsTxt, "A4", "TOTAL TXT", st.topTotTxt);
+      setCell(wsTxt, "B4", "✔ cuadra", st.topTotOk);
+      setCell(wsTxt, "C4", `${txtRows.length} transferencia(s)`, st.topTotTxt);
+      setCell(wsTxt, "D4", Number(totalNetoBs.toFixed(2)), st.topTotNum("#,##0.00"), "n");
+
+      txtRows.forEach((r, idx) => {
+        const rn = 5 + idx;
+        setCell(wsTxt, `A${rn}`, r[0], st.cellCtr);
+        setCell(wsTxt, `B${rn}`, r[1], st.cellTxt);
+        setCell(wsTxt, `C${rn}`, r[2], { ...st.cellCtr, numFmt: "@" }, "s");
+        setCell(wsTxt, `D${rn}`, r[3], st.cellNum("#,##0.00"), "n");
+        setCell(wsTxt, `E${rn}`, r[4], st.cellTxt);
+      });
+      wsTxt["!ref"] = `A1:E${Math.max(5, 4 + txtRows.length)}`;
+      wsTxt["!cols"] = [{ wch: 15 }, { wch: 30 }, { wch: 26 }, { wch: 24 }, { wch: 28 }];
+      wsTxt["!rows"] = [{ hpt: 8 }, { hpt: 22 }, { hpt: 32 }, { hpt: 22 }];
+      XLSX.utils.book_append_sheet(wb, wsTxt, "BASE TXT TODO TICKET");
+
+      return wb;
+    }
+
+    function buildTxtContent() {
+      const bonif = getFilteredBonif();
+      const extra = getFilteredExtra();
+      const lines = [
+        ...bonif.map(r => `${r.ID_CEDULA}|${r.NOMBRE_EMPLEADO}|${r.CUENTA_BANCARIA}|${r.MONTO_A_TRANSFERIR_BS.toFixed(2)}|BONIFICACION_${currentPeriodId()}`),
+        ...extra.map(r => `${r.ID_CEDULA}|${r.NOMBRE_EMPLEADO}|${r.CUENTA_OPCIONAL}|${r.MONTO_A_CANCELAR_BS.toFixed(2)}|EXTRAORDINARIO_${currentPeriodId()}`)
+      ];
+      return lines.join("\r\n");
+    }
+
+    function exportarCierreExcel() {
+      if (!STATE.cuadre.ok) { showToast("Bloqueado: corrija el descuadre antes de exportar.", true); return; }
+      const wb = buildCierreWorkbook();
+      XLSX.writeFile(wb, `CREDIMARA_CIERRE_${currentPeriodId()}.xlsx`);
+      showToast("Excel de Cierre Ejecutivo (6 pestañas) descargado.");
+    }
+
+    function descargarTxtBanco() {
+      if (!STATE.cuadre.ok) { showToast("Bloqueado: corrija el descuadre antes de generar TXT.", true); return; }
+      const blob = new Blob([buildTxtContent()], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `CREDIMARA_TODO_TICKET_${currentPeriodId()}.txt`;
+      a.click();
+      showToast("Archivo TXT Todo Ticket Integral descargado.");
+    }
+
+    function enviarCierreCorreo() {
+      if (!STATE.cuadre.ok) {
+        showToast("Bloqueado: corrija el descuadre antes de enviar el cierre.", true);
+        return;
+      }
+      const c = STATE.cuadre;
+      document.getElementById("emailModalSummary").innerHTML =
+        `Se respaldarán en Google Drive y enviarán por Gmail el <strong>Excel de Cierre Ejecutivo (6 pestañas)</strong> y el <strong>TXT Todo Ticket Integral</strong> del periodo <strong>${escapeHtml(currentPeriodId())}</strong> (Total TXT: <strong>${fmtBs(c.totalBonifNeto + c.totalExtraNeto)}</strong>).`;
+      const st = document.getElementById("emailModalStatus");
+      st.className = "hidden"; st.innerHTML = "";
+      document.getElementById("emailModal").classList.remove("hidden");
+    }
+
+    function cerrarModalCorreo() {
+      document.getElementById("emailModal").classList.add("hidden");
+    }
+
+    async function ejecutarEnvioCierre() {
+      if (!STATE.cuadre.ok) {
+        showToast("Bloqueado: el periodo no cumple Cuadre Cero.", true);
+        return;
+      }
+      const destinatarios = document.getElementById("emailDestinatario").value.trim();
+      if (!destinatarios) { showToast("Indica un correo destinatario.", true); return; }
+
+      const btn = document.getElementById("btnConfirmarEnvio");
+      const st = document.getElementById("emailModalStatus");
+      btn.disabled = true; btn.textContent = "Respaldando y enviando...";
+      st.className = "info-box";
+      st.textContent = "Generando archivos y enviando a Make.com...";
+
+      try {
+        const bonif = getFilteredBonif();
+        const extra = getFilteredExtra();
+        const c = STATE.cuadre;
+        const pid = currentPeriodId();
+        const wb = buildCierreWorkbook();
+        const excelBase64 = XLSX.write(wb, { bookType: "xlsx", type: "base64" }).replace(/\s+/g, "");
+        const txtContent = buildTxtContent() || "SIN_REGISTROS";
+
+        const payload = {
+          periodo: pid,
+          tasa_bcv: Number(STATE.tasaBcv),
+          generado_por: STATE.session.nombre,
+          rol: STATE.session.rol,
+          destinatarios,
+          resumen: {
+            bonif_registros: bonif.length,
+            bonif_neto_bs: Number(c.totalBonifNeto.toFixed(2)),
+            extra_registros: extra.length,
+            extra_neto_bs: Number(c.totalExtraNeto.toFixed(2)),
+            total_deducciones_bs: Number((c.bonifHaberDed + c.extraHaberDed).toFixed(2)),
+            total_txt_bs: Number((c.totalBonifNeto + c.totalExtraNeto).toFixed(2)),
+            cuadre_cero_ok: Boolean(c.ok)
+          },
+          archivo_excel: {
+            nombre: `CREDIMARA_CIERRE_${pid}.xlsx`,
+            base64: excelBase64
+          },
+          archivo_txt: {
+            nombre: `CREDIMARA_TODO_TICKET_${pid}.txt`,
+            contenido: txtContent
+          }
+        };
+
+        const res = await fetch(CONFIG.WH4_EMAIL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data || data.ok !== true) {
+          throw new Error((data && data.mensaje) || "No se pudo completar el envío.");
+        }
+
+        st.className = "info-box";
+        st.style.background = "#f0fdf4";
+        st.style.borderColor = "#86efac";
+        st.style.color = "#15803d";
+        st.innerHTML = `<strong>✓ ${escapeHtml(data.mensaje || "Cierre enviado.")}</strong><br/>Enviado a: ${escapeHtml(data.enviado_a || destinatarios)}` +
+          (data.drive_excel_url ? `<br/><a href="${escapeHtml(data.drive_excel_url)}" target="_blank" style="color:#001d65;font-weight:700;">Ver Excel en Drive</a>` : "") +
+          (data.drive_txt_url ? ` • <a href="${escapeHtml(data.drive_txt_url)}" target="_blank" style="color:#001d65;font-weight:700;">Ver TXT en Drive</a>` : "");
+        showToast("Cierre respaldado en Drive y enviado por correo.");
+      } catch (err) {
+        st.className = "alert-box";
+        st.textContent = err.message || "Error al respaldar o enviar el cierre.";
+        showToast("Error al enviar cierre.", true);
+      } finally {
+        btn.disabled = false; btn.textContent = "Respaldar y Enviar";
+      }
+    }
+
+    // =========================================================================
+    // ASISTENTE IA FLOTANTE (WH 5)
+    // =========================================================================
+    function toggleChat() {
+      document.getElementById("chatPanel").classList.toggle("hidden");
+    }
+
+    function renderChatChips(customChips) {
+      const chips = customChips && customChips.length ? customChips : (TAB_SUGGESTIONS[STATE.activeTab] || TAB_SUGGESTIONS.resumen);
+      document.getElementById("chatChips").innerHTML = chips.slice(0, 3).map(c =>
+        `<button type="button" class="chat-chip" onclick="usarChipChat('${escapeHtml(c)}')">${escapeHtml(c)}</button>`
+      ).join("");
+    }
+
+    function usarChipChat(text) {
+      document.getElementById("chatInput").value = text;
+      enviarPreguntaChat(new Event("submit"));
+    }
+
+    async function enviarPreguntaChat(ev) {
+      ev.preventDefault();
+      const input = document.getElementById("chatInput");
+      const pregunta = input.value.trim();
+      if (!pregunta) return;
+      input.value = "";
+
+      const box = document.getElementById("chatMessages");
+      box.innerHTML += `<div class="msg msg-user">${escapeHtml(pregunta)}</div>`;
+      const loadingId = "msg-" + Date.now();
+      box.innerHTML += `<div id="${loadingId}" class="msg msg-ai">Consultando contexto del periodo...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      const bonif = getFilteredBonif();
+      const extra = getFilteredExtra();
+      const contexto_datos = {
+        periodo: currentPeriodId(),
+        tasa_bcv: STATE.tasaBcv,
+        cuadre_cero_ok: STATE.cuadre.ok,
+        alertas_cuadre: STATE.cuadre.detalles,
+        totales: {
+          bonif_registros: bonif.length,
+          bonif_quincenal_bs: Number(STATE.cuadre.sumQuinc.toFixed(2)),
+          bonif_adicionales_bs: Number(STATE.cuadre.sumAdic.toFixed(2)),
+          bonif_deducciones_bs: Number(STATE.cuadre.bonifHaberDed.toFixed(2)),
+          bonif_neto_bs: Number(STATE.cuadre.totalBonifNeto.toFixed(2)),
+          extra_registros: extra.length,
+          extra_neto_bs: Number(STATE.cuadre.totalExtraNeto.toFixed(2)),
+          matriz_activos: STATE.matriz.filter(m => m.ESTATUS === "ACTIVO").length
+        }
+      };
+
+      try {
+        const res = await fetch(CONFIG.WH5_CHAT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pregunta,
+            activeTab: STATE.activeTab,
+            periodo: currentPeriodId(),
+            tasa_bcv: STATE.tasaBcv,
+            usuario: STATE.session.nombre,
+            rol: STATE.session.rol,
+            contexto_datos,
+            historial: STATE.chatHistory.slice(-6)
+          })
+        });
+        const data = await res.json();
+        const reply = (data && data.ok && data.respuesta) ? data.respuesta : "No se pudo obtener respuesta de la IA.";
+        document.getElementById(loadingId).textContent = reply;
+        STATE.chatHistory.push({ role: "user", content: pregunta }, { role: "assistant", content: reply });
+        if (data && Array.isArray(data.sugerencias) && data.sugerencias.length) renderChatChips(data.sugerencias);
+      } catch (err) {
+        document.getElementById(loadingId).textContent = "Error de conexión con el Asistente IA.";
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // =========================================================================
+    // AUTO-RESTORE DE SESIÓN
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = sessionStorage.getItem("credimara_session");
+      if (saved) {
+        try {
+          STATE.session = JSON.parse(saved);
+          if (STATE.session && STATE.session.usuario) iniciarApp();
+        } catch {}
+      }
+    });
+    // =========================================================================
+    // REGISTRO SERVICE WORKER PWA (NETWORK-FIRST)
+    // =========================================================================
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
