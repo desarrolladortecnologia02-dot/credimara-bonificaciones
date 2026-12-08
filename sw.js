@@ -1,4 +1,4 @@
-const CACHE_NAME = "credimara-bonif-v7";
+const CACHE_NAME = "credimara-bonif-v8";
 const ASSETS = [
   "./",
   "./index.html",
