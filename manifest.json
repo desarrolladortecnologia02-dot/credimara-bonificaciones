@@ -1,6 +1,7 @@
 {
+  "id": "./",
   "name": "CREDIMARA — Bonificaciones y Pagos Extraordinarios",
-  "short_name": "Bonificaciones TH",
+  "short_name": "CREDIMARA Bonif.",
   "description": "Panel de Bonificaciones y Pagos Extraordinarios — Dep. Talento Humano",
   "start_url": "./index.html",
   "scope": "./",
@@ -13,13 +14,19 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
