@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#001d65" />
-  <link rel="manifest" href="./manifest.json?v=7" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7" />
-  <link rel="shortcut icon" type="image/png" href="./icon-192.png?v=7" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=7" />
+  <link rel="manifest" href="./manifest.json?v=8" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8" />
+  <link rel="shortcut icon" type="image/png" href="./icon-192.png?v=8" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=8" />
   <title>CREDIMARA — Panel de Bonificaciones y Pagos Extraordinarios (Dep. Talento Humano)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -289,6 +289,93 @@
     .modal-body { padding: 20px; }
     .modal-footer { padding: 14px 20px; background: #F8FAFC; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
 
+    
+    /* === ESTÁNDAR EJECUTIVO v8 (PALETA CREDIMARA INTACTA) === */
+    .card, .kpi-card, .cuadre-banner {
+      border: 2px solid var(--blue-corp);
+      box-shadow: 4px 4px 0 rgba(0, 29, 101, 0.13);
+    }
+    .card-pill {
+      display: inline-block;
+      background: var(--blue-corp);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .conn-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); padding: 4px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 700; color: #e2e8f0;
+    }
+    .conn-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #9AA5A4;
+      display: inline-block; flex-shrink: 0;
+    }
+    .conn-dot.ok { background: #48B83C; box-shadow: 0 0 0 3px rgba(72, 184, 60, 0.28); }
+    .conn-dot.loading { background: #FACC15; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28); }
+    .conn-dot.err { background: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28); }
+
+    /* Cuadrícula rápida de 12 meses */
+    .month-grid {
+      display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    }
+    .month-btn {
+      padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      border: 1.5px solid #cbd5e1; background: #fff; color: var(--blue-corp);
+      cursor: pointer; transition: all 0.12s; font-family: inherit;
+    }
+    .month-btn:hover { background: #eff4ff; border-color: var(--blue-corp); }
+    .month-btn.active {
+      background: var(--red-corp); color: #fff; border-color: var(--red-corp);
+      box-shadow: 0 2px 6px rgba(197, 23, 32, 0.28);
+    }
+
+    /* Semáforo puro (CUMPLE / EN RIESGO / NO CUMPLE / SIN DATO) */
+    .sem-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.3px; text-transform: uppercase;
+    }
+    .sem-ok   { background: #dcfce7; color: #166534; border: 1px solid #48B83C; }
+    .sem-warn { background: #fef9c3; color: #854d0e; border: 1px solid #FACC15; }
+    .sem-err  { background: #fee2e2; color: #991b1b; border: 1px solid #DC2626; }
+    .sem-none { background: #f1f5f9; color: #475569; border: 1px solid #9AA5A4; }
+
+    /* Barras segmentadas de 10 bloques */
+    .seg-row { margin-bottom: 12px; }
+    .seg-row-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;
+    }
+    .seg-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; height: 12px; }
+    .seg-block { border-radius: 3px; background: #e2e8f0; }
+    .seg-block.fill-adm { background: var(--blue-corp); }
+    .seg-block.fill-obr { background: #2D74B6; }
+    .seg-block.fill-dir { background: var(--red-corp); }
+
+    /* Leyenda explícita del gráfico */
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      font-size: 11.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 10px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .legend-line { width: 16px; height: 0; border-top: 2px dashed #64748b; display: inline-block; }
+
+    /* Pie de página con leyenda permanente */
+    .footer-legend {
+      margin-top: 24px; padding: 14px 18px; background: #fff;
+      border: 2px solid var(--blue-corp); border-radius: var(--radius);
+      box-shadow: 4px 4px 0 rgba(0, 29, 101, 0.10);
+      font-size: 11.5px; color: var(--text-sub);
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    }
+
     /* Toast */
     #toast {
       position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
@@ -329,6 +416,10 @@
           <div class="brand-title">CREDIMARA — Bonificaciones y Extraordinarios</div>
           <div class="brand-sub">Créditos Funerarios Maracaibo C.A. • Dep. Talento Humano</div>
         </div>
+        <span class="conn-pill" title="Estado de conexión en vivo con Make.com y Google Sheets">
+          <span id="connDot" class="conn-dot"></span>
+          <span id="connText">Conectando...</span>
+        </span>
       </div>
       <div class="flex items-center gap-3 wrap">
         <button class="btn btn-ghost btn-sm hidden" id="btnInstalarApp" style="color:#fff; border-color:rgba(255,255,255,0.45); background:rgba(255,255,255,0.12);" onclick="instalarPwaEscritorio()">⬇ Instalar App</button>
@@ -351,13 +442,26 @@
           <select id="selAnio" onchange="onPeriodChange()"></select>
         </div>
         <div class="control-chip">
-          Mes:
-          <select id="selMes" onchange="onPeriodChange()">
+          <select id="selMes" class="hidden" onchange="onPeriodChange()">
             <option value="01">ENE</option><option value="02">FEB</option><option value="03">MAR</option>
             <option value="04">ABR</option><option value="05">MAY</option><option value="06">JUN</option>
             <option value="07">JUL</option><option value="08">AGO</option><option value="09">SEP</option>
             <option value="10">OCT</option><option value="11">NOV</option><option value="12" selected>DIC</option>
           </select>
+          <div id="monthGrid" class="month-grid" role="group" aria-label="Selector rápido de mes">
+            <button type="button" class="month-btn" data-mes="01" onclick="selectMes('01')">ENE</button>
+            <button type="button" class="month-btn" data-mes="02" onclick="selectMes('02')">FEB</button>
+            <button type="button" class="month-btn" data-mes="03" onclick="selectMes('03')">MAR</button>
+            <button type="button" class="month-btn" data-mes="04" onclick="selectMes('04')">ABR</button>
+            <button type="button" class="month-btn" data-mes="05" onclick="selectMes('05')">MAY</button>
+            <button type="button" class="month-btn" data-mes="06" onclick="selectMes('06')">JUN</button>
+            <button type="button" class="month-btn" data-mes="07" onclick="selectMes('07')">JUL</button>
+            <button type="button" class="month-btn" data-mes="08" onclick="selectMes('08')">AGO</button>
+            <button type="button" class="month-btn" data-mes="09" onclick="selectMes('09')">SEP</button>
+            <button type="button" class="month-btn" data-mes="10" onclick="selectMes('10')">OCT</button>
+            <button type="button" class="month-btn" data-mes="11" onclick="selectMes('11')">NOV</button>
+            <button type="button" class="month-btn active" data-mes="12" onclick="selectMes('12')">DIC</button>
+          </div>
         </div>
         <div class="control-chip">
           Corte:
@@ -406,13 +510,38 @@
       <!-- TAB 1: RESUMEN -->
       <section id="tab-resumen" class="tab-section">
         <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Fila Ejecutiva: Dona SVG de Cobertura + Barras Segmentadas por Tipo -->
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <span class="card-pill">Cobertura de Nómina (Semáforo)</span>
+            <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+              <div id="donutCoberturaWrap" style="width:140px; height:140px; flex-shrink:0;"></div>
+              <div style="flex:1; min-width:190px;">
+                <div id="coberturaBadgeWrap" style="margin-bottom:8px;"></div>
+                <div id="coberturaDesc" style="font-size:13px; font-weight:700; color:var(--text-main); margin-bottom:4px;"></div>
+                <div id="coberturaSub" style="font-size:12px; color:var(--text-sub);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <span class="card-pill">Distribución por Tipo de Personal</span>
+            <div id="segTipoPersonalWrap"></div>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">Evolución Quincenal (Neto a Transferir Bs)</div>
-            <div style="height:260px;"><canvas id="chartEvolucion"></canvas></div>
+            <span class="card-pill">Evolución Quincenal (Neto a Transferir Bs)</span>
+            <div class="chart-legend" id="chartLegend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#c51720;"></span> Periodo seleccionado</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#001d65;"></span> Otras quincenas</span>
+              <span class="legend-item"><span class="legend-line"></span> <span id="chartAvgLabel">Promedio anual</span></span>
+            </div>
+            <div style="height:265px;"><canvas id="chartEvolucion"></canvas></div>
           </div>
           <div class="card">
-            <div class="card-title">Análisis Automático del Periodo</div>
+            <span class="card-pill">Análisis Automático del Periodo</span>
             <div style="font-size:12px; font-weight:800; color:var(--blue-corp); margin-bottom:6px;">5 Puntos Clave</div>
             <ul id="puntosClaveList" class="analysis-list" style="margin-bottom:14px;"></ul>
             <div style="font-size:12px; font-weight:800; color:var(--red-corp); margin-bottom:6px;">3 Recomendaciones</div>
@@ -610,6 +739,19 @@
           </div>
         </div>
       </section>
+      <!-- Leyenda Permanente de Semáforo y Reglas -->
+      <footer class="footer-legend">
+        <div class="flex items-center gap-2 wrap">
+          <strong>Semáforo de Cobertura:</strong>
+          <span class="sem-badge sem-ok">● ≥100% CUMPLE</span>
+          <span class="sem-badge sem-warn">● 90–99,9% EN RIESGO</span>
+          <span class="sem-badge sem-err">● &lt;90% NO CUMPLE</span>
+          <span class="sem-badge sem-none">● SIN DATO</span>
+        </div>
+        <div>
+          <strong>Control:</strong> Cuadre Cero A2/TXT obligatorio • <strong>Privacidad:</strong> Cuentas bancarias protegidas localmente (no se envían a IA).
+        </div>
+      </footer>
     </main>
 
     <!-- Asistente IA Flotante -->
@@ -877,7 +1019,24 @@
       return Array.from(map.values()).map(({ _d, _i, ...clean }) => clean);
     }
 
+    function setConnStatus(state, text) {
+      const dot = document.getElementById("connDot");
+      const lbl = document.getElementById("connText");
+      if (dot) dot.className = "conn-dot " + state;
+      if (lbl) lbl.textContent = text;
+    }
+
+    function selectMes(m) {
+      const sel = document.getElementById("selMes");
+      if (sel) sel.value = m;
+      document.querySelectorAll("#monthGrid .month-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mes === m);
+      });
+      onPeriodChange();
+    }
+
     async function cargarBaseDatos() {
+      setConnStatus("loading", "Sincronizando...");
       showToast("Sincronizando base de datos...");
       try {
         const res = await fetch(CONFIG.READ_URL, { method: "GET" });
@@ -936,10 +1095,12 @@
 
         syncTasaFromPeriodo();
         document.getElementById("lastSyncLabel").textContent = "Actualizado: " + new Date().toLocaleTimeString("es-VE");
+        setConnStatus("ok", "En vivo");
         renderAll();
         renderManualForm();
         showToast("Base de datos sincronizada.");
       } catch (err) {
+        setConnStatus("err", "Sin conexión");
         showToast("Error al leer Google Sheets.", true);
       }
     }
@@ -1193,24 +1354,66 @@
         ? labels.map(k => matchesSelectedPeriod(k) ? "#c51720" : "#001d65")
         : ["#c51720"];
 
+      const avgVal = values.length ? (values.reduce((a, b) => a + b, 0) / values.length) : 0;
+      const avgLbl = document.getElementById("chartAvgLabel");
+      if (avgLbl) avgLbl.textContent = values.length ? `Promedio ${STATE.anio}: ${fmtBs(avgVal)}` : `Promedio ${STATE.anio}: Bs. 0,00`;
+
+      const barLabelPlugin = {
+        id: "barValueLabels",
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const meta = chart.getDatasetMeta(0);
+          if (!meta || !meta.data) return;
+          ctx.save();
+          ctx.font = "700 9.5px 'Plus Jakarta Sans', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          meta.data.forEach((bar, i) => {
+            const val = chart.data.datasets[0].data[i];
+            if (!val || val <= 0) return;
+            const txt = val >= 1000 ? (val / 1000).toFixed(1).replace(".", ",") + "k" : val.toFixed(0);
+            ctx.fillStyle = barColors[i] === "#c51720" ? "#c51720" : "#001d65";
+            ctx.fillText(txt, bar.x, bar.y - 3);
+          });
+          ctx.restore();
+        }
+      };
+
       const ctx = document.getElementById("chartEvolucion").getContext("2d");
       if (STATE.chartInstance) STATE.chartInstance.destroy();
-      STATE.chartInstance = new Chart(ctx, {
+      const chartLabels = labels.length ? labels : [currentPeriodId()];
+      const chartValues = values.length ? values : [0];
+      const datasets = [{
         type: "bar",
-        data: {
-          labels: labels.length ? labels : [currentPeriodId()],
-          datasets: [{
-            label: "Neto Transferido Bs",
-            data: values.length ? values : [0],
-            backgroundColor: barColors,
-            borderRadius: 6
-          }]
-        },
+        label: "Neto Transferido Bs",
+        data: chartValues,
+        backgroundColor: barColors,
+        borderRadius: 6,
+        order: 2
+      }];
+      if (values.length > 1 && avgVal > 0) {
+        datasets.push({
+          type: "line",
+          label: "Promedio Anual",
+          data: chartLabels.map(() => Number(avgVal.toFixed(2))),
+          borderColor: "#64748b",
+          borderWidth: 2,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          order: 1
+        });
+      }
+
+      STATE.chartInstance = new Chart(ctx, {
+        data: { labels: chartLabels, datasets },
         options: {
           responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
           plugins: { legend: { display: false } },
           scales: { y: { beginAtZero: true } }
-        }
+        },
+        plugins: [barLabelPlugin]
       });
 
       // Análisis Automático (5 puntos clave + 3 recomendaciones)
@@ -1237,6 +1440,61 @@
 
       document.getElementById("puntosClaveList").innerHTML = puntos.map(p => `<li>${escapeHtml(p)}</li>`).join("");
       document.getElementById("recomendacionesList").innerHTML = recs.map(r => `<li>${escapeHtml(r)}</li>`).join("");
+
+      // Dona SVG pura de Cobertura + Semáforo
+      const hasData = bonif.length > 0;
+      const semColor = !hasData ? "#9AA5A4" : (cobertura >= 100 ? "#48B83C" : (cobertura >= 90 ? "#FACC15" : "#DC2626"));
+      const semClass = !hasData ? "sem-none" : (cobertura >= 100 ? "sem-ok" : (cobertura >= 90 ? "sem-warn" : "sem-err"));
+      const semLabel = !hasData ? "SIN DATO" : (cobertura >= 100 ? "CUMPLE" : (cobertura >= 90 ? "EN RIESGO" : "NO CUMPLE"));
+      const pctDraw = Math.min(100, Math.max(0, cobertura));
+      const r = 52, circ = 2 * Math.PI * r, dashOffset = circ * (1 - pctDraw / 100);
+      const donutEl = document.getElementById("donutCoberturaWrap");
+      if (donutEl) {
+        donutEl.innerHTML = `
+          <svg viewBox="0 0 130 130" width="140" height="140">
+            <circle cx="65" cy="65" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+            <circle cx="65" cy="65" r="${r}" fill="none" stroke="${semColor}" stroke-width="14"
+              stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"
+              stroke-linecap="round" transform="rotate(-90 65 65)"></circle>
+            <text x="65" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#001d65">${hasData ? cobertura + "%" : "—"}</text>
+            <text x="65" y="82" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">META 100%</text>
+          </svg>`;
+      }
+      const badgeEl = document.getElementById("coberturaBadgeWrap");
+      if (badgeEl) badgeEl.innerHTML = `<span class="sem-badge ${semClass}">● ${semLabel}</span>`;
+      const descEl = document.getElementById("coberturaDesc");
+      if (descEl) descEl.textContent = hasData
+        ? `${bonif.length} de ${activosMatriz} empleados activos liquidados en ${currentPeriodId()}.`
+        : `Sin registros cargados para ${currentPeriodId()}.`;
+      const subEl = document.getElementById("coberturaSub");
+      if (subEl) subEl.textContent = hasData
+        ? (cobertura >= 100 ? "Cobertura completa: listo para exportar cierre." : `Faltan ${Math.max(0, activosMatriz - bonif.length)} empleado(s) por cargar en este corte.`)
+        : "Usa '+ Cargar datos' para registrar la quincena.";
+
+      // Barras segmentadas de 10 bloques por Tipo de Personal
+      const segWrap = document.getElementById("segTipoPersonalWrap");
+      if (segWrap) {
+        const tiposCfg = [
+          { key: "ADMINISTRATIVO", label: "Administrativo", cls: "fill-adm" },
+          { key: "OBRERO", label: "Obrero", cls: "fill-obr" },
+          { key: "DIRECTIVO", label: "Directivo", cls: "fill-dir" }
+        ];
+        segWrap.innerHTML = tiposCfg.map(t => {
+          const rowsT = bonif.filter(x => String(x.TIPO_PERSONAL).toUpperCase() === t.key);
+          const netoT = rowsT.reduce((a, b) => a + b.MONTO_A_TRANSFERIR_BS, 0);
+          const pct = c.totalBonifNeto > 0 ? Math.round((netoT / c.totalBonifNeto) * 100) : 0;
+          const filled = Math.round(pct / 10);
+          const blocks = Array.from({ length: 10 }, (_, idx) => `<div class="seg-block ${idx < filled ? t.cls : ""}"></div>`).join("");
+          return `
+            <div class="seg-row">
+              <div class="seg-row-head">
+                <span>${t.label} (${rowsT.length})</span>
+                <span class="mono" style="color:var(--blue-corp);">${fmtBs(netoT)} · ${pct}%</span>
+              </div>
+              <div class="seg-bar">${blocks}</div>
+            </div>`;
+        }).join("");
+      }
     }
 
     function renderMatriz() {
@@ -2309,7 +2567,7 @@
     // =========================================================================
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=8").catch(() => {});
       });
     }
 
