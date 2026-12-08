@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#001d65" />
-  <link rel="manifest" href="./manifest.json?v=6" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6" />
-  <link rel="shortcut icon" type="image/png" href="./icon-192.png?v=6" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=6" />
+  <link rel="manifest" href="./manifest.json?v=7" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7" />
+  <link rel="shortcut icon" type="image/png" href="./icon-192.png?v=7" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=7" />
   <title>CREDIMARA — Panel de Bonificaciones y Pagos Extraordinarios (Dep. Talento Humano)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -370,6 +370,8 @@
         <div class="control-chip">
           Tasa BCV (Bs/$):
           <input id="inpTasaBcv" type="number" step="0.01" min="0" style="width:110px;" onchange="onTasaChange()" />
+          <button type="button" id="btnBcvLive" class="btn btn-outline btn-sm" style="padding:5px 9px; font-size:11px;" onclick="obtenerTasaBcvTiempoReal(true)" title="Consultar tasa oficial del BCV en tiempo real">↻ BCV Hoy</button>
+          <span id="bcvSourceTag" style="font-size:11px; font-weight:600; color:var(--text-sub);"></span>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -683,6 +685,8 @@
       mes: "12",
       corte: "Q1",
       tasaBcv: 50.15,
+      tasaBcvLive: null,
+      tasaBcvLiveFecha: "",
       tasaOverride: false,
       cuadre: { ok: true, detalles: [], totalBonifNeto: 0, totalExtraNeto: 0, bonifDebe: 0, bonifHaberDed: 0, extraDebe: 0, extraHaberDed: 0 },
       iaPreview: { tabla: "", filas: [] },
@@ -842,6 +846,7 @@
       initYearSelector();
       renderChatChips();
       renderManualForm();
+      await obtenerTasaBcvTiempoReal(false);
       await cargarBaseDatos();
     }
 
@@ -939,12 +944,90 @@
       }
     }
 
+    async function obtenerTasaBcvTiempoReal(forzarAplicar = false) {
+      const btn = document.getElementById("btnBcvLive");
+      if (btn) { btn.disabled = true; btn.textContent = "Consultando..."; }
+      let tasaObtenida = null;
+      let fechaTxt = "";
+
+      // Fuente 1: DolarApi Venezuela (BCV Oficial)
+      try {
+        const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
+          const val = Number(d && d.promedio);
+          if (Number.isFinite(val) && val > 0) {
+            tasaObtenida = Number(val.toFixed(2));
+            fechaTxt = d.fechaActualizacion ? String(d.fechaActualizacion).slice(0, 10) : "";
+          }
+        }
+      } catch (_) {}
+
+      // Fuente 2 (Respaldo): Crom Studio BCV JSON
+      if (!tasaObtenida) {
+        try {
+          const res2 = await fetch("https://datos.cromstudio.com.ve/tasa", { cache: "no-store" });
+          if (res2.ok) {
+            const d2 = await res2.json();
+            const val2 = Number(d2 && d2.tasas && d2.tasas.USD);
+            if (Number.isFinite(val2) && val2 > 0) {
+              tasaObtenida = Number(val2.toFixed(2));
+              fechaTxt = d2.actualizado_el ? String(d2.actualizado_el).slice(0, 10) : "";
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = "↻ BCV Hoy"; }
+
+      if (tasaObtenida) {
+        STATE.tasaBcvLive = tasaObtenida;
+        STATE.tasaBcvLiveFecha = fechaTxt;
+        if (forzarAplicar) {
+          STATE.tasaBcv = tasaObtenida;
+          STATE.tasaOverride = true;
+          document.getElementById("inpTasaBcv").value = STATE.tasaBcv.toFixed(2);
+          actualizarTagTasa("en vivo");
+          renderAll();
+          renderManualForm();
+          showToast(`Tasa BCV en vivo aplicada: Bs. ${tasaObtenida.toFixed(2)}`);
+        } else {
+          syncTasaFromPeriodo();
+        }
+      } else if (forzarAplicar) {
+        showToast("No se pudo consultar la tasa BCV en línea en este momento.", true);
+      }
+    }
+
+    function actualizarTagTasa(modo) {
+      const tag = document.getElementById("bcvSourceTag");
+      if (!tag) return;
+      if (modo === "en vivo") {
+        tag.style.color = "var(--ok-text)";
+        tag.textContent = STATE.tasaBcvLiveFecha ? `● BCV en vivo (${STATE.tasaBcvLiveFecha})` : "● BCV en vivo";
+      } else if (modo === "historico") {
+        tag.style.color = "var(--text-sub)";
+        tag.textContent = "● Tasa guardada del periodo";
+      } else {
+        tag.style.color = "var(--blue-corp)";
+        tag.textContent = "● Tasa manual";
+      }
+    }
+
     function syncTasaFromPeriodo() {
       const pid = currentPeriodId();
       const found = STATE.periodos.find(p => p.ID_PERIODO === pid)
         || STATE.periodos.find(p => String(p.ID_PERIODO).startsWith(`${STATE.anio}-${STATE.mes}`));
-      if (found && found.TASA_BCV > 0) STATE.tasaBcv = found.TASA_BCV;
-      document.getElementById("inpTasaBcv").value = STATE.tasaBcv;
+      if (found && found.TASA_BCV > 0) {
+        STATE.tasaBcv = found.TASA_BCV;
+        actualizarTagTasa("historico");
+      } else if (STATE.tasaBcvLive && STATE.tasaBcvLive > 0) {
+        STATE.tasaBcv = STATE.tasaBcvLive;
+        actualizarTagTasa("en vivo");
+      } else {
+        actualizarTagTasa("manual");
+      }
+      document.getElementById("inpTasaBcv").value = Number(STATE.tasaBcv).toFixed(2);
     }
 
     function onPeriodChange() {
@@ -958,7 +1041,7 @@
 
     function onTasaChange() {
       const v = num(document.getElementById("inpTasaBcv").value);
-      if (v > 0) { STATE.tasaBcv = v; STATE.tasaOverride = true; renderAll(); }
+      if (v > 0) { STATE.tasaBcv = v; STATE.tasaOverride = true; actualizarTagTasa("manual"); renderAll(); }
     }
 
     // =========================================================================
@@ -2226,7 +2309,7 @@
     // =========================================================================
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
       });
     }
 
